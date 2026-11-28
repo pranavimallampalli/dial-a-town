@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DIAL-A-TOWN — Vintage Telephone Exchange</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-backdrop">
+    <main class="game-shell" aria-label="Dial-a-Town Game Interface">
+
+      <!-- SECTION 1: HEADER -->
+      <header class="game-header">
+        <div class="brand-plate">
+          <div class="brand-emblem" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="28" height="28" fill="none">
+              <circle cx="18" cy="18" r="16" fill="#2A6F72" stroke="#D9A441" stroke-width="2.5"/>
+              <path d="M11 16.5C11 13.5 14 11.5 18 11.5C22 11.5 25 13.5 25 16.5" stroke="#FDF6E7" stroke-width="2.6" stroke-linecap="round"/>
+              <rect x="9.5" y="15.5" width="4.5" height="4" rx="1.5" fill="#F2B84B"/>
+              <rect x="22" y="15.5" width="4.5" height="4" rx="1.5" fill="#F2B84B"/>
+              <circle cx="18" cy="22.5" r="4.2" fill="#FDF6E7" stroke="#D9A441" stroke-width="1.5"/>
+              <circle cx="18" cy="22.5" r="1.4" fill="#2A6F72"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1 class="game-title">DIAL-A-TOWN</h1>
+            <p class="game-tagline">A little town. A thousand connections.</p>
+          </div>
+        </div>
+
+        <div class="status-bar" aria-label="Shift Status">
+          <div class="status-pill status-coins">
+            <span class="status-dot coin-dot" aria-hidden="true"></span>
+            <span class="status-label">Coins:</span>
+            <span class="status-value" id="hud-coins">0</span>
+          </div>
+          <div class="status-pill status-combo">
+            <span class="status-dot combo-dot" aria-hidden="true"></span>
+            <span class="status-label">Combo:</span>
+            <span class="status-value" id="hud-combo">x0</span>
+          </div>
+          <div class="status-pill status-timer">
+            <span class="status-dot timer-dot" aria-hidden="true"></span>
+            <span class="status-label">Shift:</span>
+            <span class="status-value" id="hud-shift-time">01:30</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- SECTION 2: TOWN -->
+      <section class="town-section" aria-labelledby="town-heading">
+        <h2 id="town-heading" class="visually-hidden">Town Overview</h2>
+        <div class="town-canvas">
+          <!-- Sky Backdrop & Decorative Clouds -->
+          <div class="town-sky" aria-hidden="true">
+            <div class="sun-glow"></div>
+            <div class="cloud cloud-1"></div>
+            <div class="cloud cloud-2"></div>
+            <svg class="town-hills" viewBox="0 0 400 72" preserveAspectRatio="none">
+              <path d="M0 44 Q65 14 140 36 T290 28 T400 40 L400 72 L0 72 Z" fill="#C7D9B7"/>
+              <path d="M0 54 Q110 28 215 48 T400 44 L400 72 L0 72 Z" fill="#A9C797"/>
+            </svg>
+            <!-- Overhead Telephone Wire -->
+            <svg class="telephone-wires" viewBox="0 0 400 36" preserveAspectRatio="none">
+              <path d="M12 10 Q105 26 200 12 Q295 26 388 10" stroke="#5B4636" stroke-width="1.3" stroke-opacity="0.4" fill="none"/>
+              <path d="M12 15 Q105 31 200 17 Q295 31 388 15" stroke="#5B4636" stroke-width="1" stroke-opacity="0.28" fill="none"/>
+            </svg>
+          </div>
+
+          <!-- 5 Town Buildings -->
+          <div class="town-row" id="town-buildings">
+
+            <!-- 1. Home (Unlocked) -->
+            <article class="building-card is-unlocked" data-building="home">
+              <div class="building-art">
+                <svg viewBox="0 0 64 60" width="60" height="56" aria-hidden="true">
+                  <!-- Chimney -->
+                  <rect x="42" y="10" width="7" height="14" rx="1.5" fill="#B55D4C"/>
+                  <!-- Roof -->
+                  <polygon points="8,28 32,9 56,28" fill="#E06A53" stroke="#7A3428" stroke-width="1.5" stroke-linejoin="round"/>
+                  <!-- House Body -->
+                  <rect x="13" y="28" width="38" height="26" rx="2.5" fill="#FBE8C6" stroke="#7A3428" stroke-width="1.5"/>
+                  <!-- Warm Lit Windows -->
+                  <rect x="18" y="34" width="9" height="9" rx="1.5" fill="#FFD166" stroke="#7A3428" stroke-width="1.2"/>
+                  <rect x="37" y="34" width="9" height="9" rx="1.5" fill="#FFD166" stroke="#7A3428" stroke-width="1.2"/>
+                  <!-- Door -->
+                  <rect x="28" y="39" width="8" height="15" rx="1.5" fill="#8C583A" stroke="#5A3722" stroke-width="1.2"/>
+                  <circle cx="34" cy="47" r="1" fill="#F2B84B"/>
+                </svg>
+              </div>
+              <div class="building-meta">
+                <span class="building-name">Home</span>
+                <span class="building-jack-dot is-ready" title="Telephone jack active" aria-label="Home jack active"></span>
+              </div>
+            </article>
+
+            <!-- 2. Hospital (Unlocked) -->
+            <article class="building-card is-unlocked" data-building="hospital">
+              <div class="building-art">
+                <svg viewBox="0 0 64 60" width="60" height="56" aria-hidden="true">
+                  <!-- Roof Parapet -->
+                  <rect x="12" y="13" width="40" height="6" rx="2" fill="#2A8C8D" stroke="#1E5D5E" stroke-width="1.4"/>
+                  <!-- Building Body -->
+                  <rect x="10" y="19" width="44" height="35" rx="2.5" fill="#FFFDF8" stroke="#1E5D5E" stroke-width="1.5"/>
+                  <!-- Red Cross Emblem -->
+                  <rect x="29.5" y="21.5" width="5" height="11" rx="1" fill="#E05A47"/>
+                  <rect x="26.5" y="24.5" width="11" height="5" rx="1" fill="#E05A47"/>
+                  <!-- Windows -->
+                  <rect x="15" y="24" width="7" height="8" rx="1.2" fill="#BCE3E0" stroke="#1E5D5E" stroke-width="1.1"/>
+                  <rect x="42" y="24" width="7" height="8" rx="1.2" fill="#BCE3E0" stroke="#1E5D5E" stroke-width="1.1"/>
+                  <rect x="15" y="37" width="7" height="8" rx="1.2" fill="#FFE08A" stroke="#1E5D5E" stroke-width="1.1"/>
+                  <rect x="42" y="37" width="7" height="8" rx="1.2" fill="#FFE08A" stroke="#1E5D5E" stroke-width="1.1"/>
+                  <!-- Entrance -->
+                  <rect x="27" y="39" width="10" height="15" rx="1.5" fill="#2A8C8D" stroke="#1E5D5E" stroke-width="1.2"/>
+                </svg>
+              </div>
+              <div class="building-meta">
+                <span class="building-name">Hospital</span>
+                <span class="building-jack-dot is-ready" title="Telephone jack active" aria-label="Hospital jack active"></span>
+              </div>
+            </article>
+
+            <!-- 3. Farm (Unlocked) -->
+            <article class="building-card is-unlocked" data-building="farm">
+              <div class="building-art">
+                <svg viewBox="0 0 64 60" width="60" height="56" aria-hidden="true">
+                  <!-- Silo -->
+                  <rect x="44" y="16" width="11" height="38" rx="2" fill="#E6DEC8" stroke="#6E4E37" stroke-width="1.4"/>
+                  <path d="M44 18 C44 10 55 10 55 18 Z" fill="#A6B1B7" stroke="#6E4E37" stroke-width="1.4"/>
+                  <!-- Barn Roof -->
+                  <polygon points="7,29 15,17 27,12 39,17 47,29" fill="#C94A38" stroke="#6B251B" stroke-width="1.5" stroke-linejoin="round"/>
+                  <!-- Barn Body -->
+                  <rect x="10" y="29" width="34" height="25" rx="2" fill="#D95B48" stroke="#6B251B" stroke-width="1.5"/>
+                  <!-- Hayloft Window -->
+                  <rect x="23" y="19" width="8" height="7" rx="1" fill="#FFD166" stroke="#6B251B" stroke-width="1.1"/>
+                  <!-- Barn Doors -->
+                  <rect x="18" y="36" width="18" height="18" rx="1.2" fill="#F6E6C9" stroke="#6B251B" stroke-width="1.2"/>
+                  <line x1="18" y1="36" x2="36" y2="54" stroke="#B67B4B" stroke-width="1.2"/>
+                  <line x1="36" y1="36" x2="18" y2="54" stroke="#B67B4B" stroke-width="1.2"/>
+                </svg>
+              </div>
+              <div class="building-meta">
+                <span class="building-name">Farm</span>
+                <span class="building-jack-dot is-ready" title="Telephone jack active" aria-label="Farm jack active"></span>
+              </div>
+            </article>
+
+            <!-- 4. School (Locked) -->
+            <article class="building-card is-locked" data-building="school">
+              <span class="lock-badge" aria-label="Locked">
+                <svg viewBox="0 0 16 16" width="10" height="10" fill="none" aria-hidden="true">
+                  <rect x="3" y="7" width="10" height="7" rx="1.5" fill="#5E5245"/>
+                  <path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="#5E5245" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <div class="building-art">
+                <svg viewBox="0 0 64 60" width="60" height="56" aria-hidden="true">
+                  <!-- Bell Tower -->
+                  <rect x="25" y="8" width="14" height="14" rx="1.5" fill="#E8B84B" stroke="#6B5228" stroke-width="1.4"/>
+                  <polygon points="23,10 32,2 41,10" fill="#8C6239" stroke="#6B5228" stroke-width="1.3"/>
+                  <circle cx="32" cy="15" r="3" fill="#FFF3D1" stroke="#6B5228" stroke-width="1.1"/>
+                  <!-- Roof -->
+                  <polygon points="8,26 32,16 56,26" fill="#B67248" stroke="#6B442D" stroke-width="1.4"/>
+                  <!-- Main Building -->
+                  <rect x="11" y="26" width="42" height="28" rx="2" fill="#F2D078" stroke="#6B5228" stroke-width="1.4"/>
+                  <!-- Windows -->
+                  <rect x="15" y="33" width="7" height="9" rx="1" fill="#D5CFC3" stroke="#6B5228" stroke-width="1.1"/>
+                  <rect x="42" y="33" width="7" height="9" rx="1" fill="#D5CFC3" stroke="#6B5228" stroke-width="1.1"/>
+                  <!-- Door -->
+                  <rect x="27" y="38" width="10" height="16" rx="1.2" fill="#8C6239" stroke="#5C3F23" stroke-width="1.2"/>
+                </svg>
+              </div>
+              <div class="building-meta">
+                <span class="building-name">School</span>
+                <span class="building-jack-dot is-locked" title="Telephone jack locked" aria-label="School jack locked"></span>
+              </div>
+            </article>
+
+            <!-- 5. Railway Station (Locked) -->
+            <article class="building-card is-locked" data-building="railway">
+              <span class="lock-badge" aria-label="Locked">
+                <svg viewBox="0 0 16 16" width="10" height="10" fill="none" aria-hidden="true">
+                  <rect x="3" y="7" width="10" height="7" rx="1.5" fill="#5E5245"/>
+                  <path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="#5E5245" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <div class="building-art">
+                <svg viewBox="0 0 64 60" width="60" height="56" aria-hidden="true">
+                  <!-- Station Clock -->
+                  <circle cx="32" cy="14" r="6" fill="#FDF6E7" stroke="#4D5C66" stroke-width="1.4"/>
+                  <path d="M32 11v3l2 1.5" stroke="#4D5C66" stroke-width="1.3" stroke-linecap="round"/>
+                  <!-- Canopy Roof -->
+                  <polygon points="6,27 32,18 58,27" fill="#5E7B88" stroke="#3B4E57" stroke-width="1.4"/>
+                  <!-- Platform Body -->
+                  <rect x="11" y="27" width="42" height="25" rx="2" fill="#DCE4E8" stroke="#3B4E57" stroke-width="1.4"/>
+                  <!-- Arches -->
+                  <path d="M16 52V37a4 4 0 0 1 8 0v15" fill="#8EA2AC" stroke="#3B4E57" stroke-width="1.2"/>
+                  <path d="M28 52V37a4 4 0 0 1 8 0v15" fill="#8EA2AC" stroke="#3B4E57" stroke-width="1.2"/>
+                  <path d="M40 52V37a4 4 0 0 1 8 0v15" fill="#8EA2AC" stroke="#3B4E57" stroke-width="1.2"/>
+                  <!-- Track Base -->
+                  <rect x="6" y="52" width="52" height="3.5" rx="1.5" fill="#6F655A"/>
+                </svg>
+              </div>
+              <div class="building-meta">
+                <span class="building-name">Railway Station</span>
+                <span class="building-jack-dot is-locked" title="Telephone jack locked" aria-label="Railway Station jack locked"></span>
+              </div>
+            </article>
+
+          </div>
+          <div class="town-road" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: WAITING CALLERS -->
+      <section class="panel-section callers-section" aria-labelledby="waiting-calls-heading">
+        <div class="section-header">
+          <h2 id="waiting-calls-heading" class="section-title">WAITING CALLS</h2>
+          <span class="section-badge" aria-label="3 waiting callers">3 RINGING</span>
+        </div>
+
+        <div class="caller-list">
+          <!-- Caller Card 1: Normal -->
+          <article class="caller-card is-normal">
+            <div class="caller-top">
+              <span class="urgency-tag tag-normal">NORMAL</span>
+              <span class="caller-dest">Destination: <strong>Farm</strong>.</span>
+            </div>
+            <p class="caller-quote">"The irrigation pump stopped!"</p>
+            <div class="patience-wrap" aria-label="Patience bar placeholder">
+              <span class="patience-label">Patience</span>
+              <div class="patience-track">
+                <div class="patience-fill fill-normal" style="width: 82%;"></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Caller Card 2: Urgent -->
+          <article class="caller-card is-urgent">
+            <div class="caller-top">
+              <span class="urgency-tag tag-urgent">
+                <span class="urgent-pulse" aria-hidden="true"></span>
+                URGENT
+              </span>
+              <span class="caller-dest">Destination: <strong>Hospital</strong>.</span>
+            </div>
+            <p class="caller-quote">"Someone needs medical help!"</p>
+            <div class="patience-wrap" aria-label="Urgent patience bar placeholder">
+              <span class="patience-label">Patience</span>
+              <div class="patience-track">
+                <div class="patience-fill fill-urgent" style="width: 48%;"></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Caller Card 3: Normal -->
+          <article class="caller-card is-normal">
+            <div class="caller-top">
+              <span class="urgency-tag tag-normal">NORMAL</span>
+              <span class="caller-dest">Destination: <strong>Home</strong>.</span>
+            </div>
+            <p class="caller-quote">"The family phone is disconnected!"</p>
+            <div class="patience-wrap" aria-label="Patience bar placeholder">
+              <span class="patience-label">Patience</span>
+              <div class="patience-track">
+                <div class="patience-fill fill-normal" style="width: 74%;"></div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- SECTION 4: ACTIVE CALLS -->
+      <section class="panel-section active-calls-section" aria-labelledby="connected-lines-heading">
+        <div class="section-header">
+          <h2 id="connected-lines-heading" class="section-title">CONNECTED LINES</h2>
+          <span class="section-badge badge-muted">0 ACTIVE</span>
+        </div>
+
+        <div class="empty-lines-box">
+          <span class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+              <path d="M5 12h4l2-4 2 8 2-4h4" stroke="#8C7B68" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <p class="empty-message">No active connections yet.</p>
+        </div>
+      </section>
+
+      <!-- SECTION 5: TELEPHONE SWITCHBOARD -->
+      <section class="switchboard-section" aria-labelledby="switchboard-heading">
+        <div class="switchboard-cabinet">
+          <div class="cabinet-trim" aria-hidden="true">
+            <span class="brass-screw"></span>
+            <h2 id="switchboard-heading" class="cabinet-plate">EXCHANGE SWITCHBOARD</h2>
+            <span class="brass-screw"></span>
+          </div>
+
+          <!-- 5 Brass Jacks -->
+          <div class="jack-bank" role="group" aria-label="Switchboard Building Jacks">
+
+            <div class="jack-slot is-available" data-jack="home">
+              <span class="signal-lamp is-ready" aria-hidden="true"></span>
+              <div class="brass-jack" aria-label="Home jack available">
+                <span class="jack-ring">
+                  <span class="jack-hole"></span>
+                </span>
+              </div>
+              <span class="jack-label">Home</span>
+            </div>
+
+            <div class="jack-slot is-available" data-jack="hospital">
+              <span class="signal-lamp is-ready" aria-hidden="true"></span>
+              <div class="brass-jack" aria-label="Hospital jack available">
+                <span class="jack-ring">
+                  <span class="jack-hole"></span>
+                </span>
+              </div>
+              <span class="jack-label">Hospital</span>
+            </div>
+
+            <div class="jack-slot is-available" data-jack="farm">
+              <span class="signal-lamp is-ready" aria-hidden="true"></span>
+              <div class="brass-jack" aria-label="Farm jack available">
+                <span class="jack-ring">
+                  <span class="jack-hole"></span>
+                </span>
+              </div>
+              <span class="jack-label">Farm</span>
+            </div>
+
+            <div class="jack-slot is-locked" data-jack="school">
+              <span class="signal-lamp is-locked" aria-hidden="true"></span>
+              <div class="brass-jack" aria-label="School jack locked">
+                <span class="jack-ring">
+                  <span class="jack-cap">
+                    <svg viewBox="0 0 14 14" width="10" height="10" fill="none" aria-hidden="true">
+                      <rect x="2.5" y="6" width="9" height="6" rx="1.2" fill="#4B3A2C"/>
+                      <path d="M4.5 6V4.5a2.5 2.5 0 0 1 5 0V6" stroke="#4B3A2C" stroke-width="1.4" stroke-linecap="round"/>
+                    </svg>
+                  </span>
+                </span>
+              </div>
+              <span class="jack-label">School</span>
+            </div>
+
+            <div class="jack-slot is-locked" data-jack="railway">
+              <span class="signal-lamp is-locked" aria-hidden="true"></span>
+              <div class="brass-jack" aria-label="Railway Station jack locked">
+                <span class="jack-ring">
+                  <span class="jack-cap">
+                    <svg viewBox="0 0 14 14" width="10" height="10" fill="none" aria-hidden="true">
+                      <rect x="2.5" y="6" width="9" height="6" rx="1.2" fill="#4B3A2C"/>
+                      <path d="M4.5 6V4.5a2.5 2.5 0 0 1 5 0V6" stroke="#4B3A2C" stroke-width="1.4" stroke-linecap="round"/>
+                    </svg>
+                  </span>
+                </span>
+              </div>
+              <span class="jack-label">Railway Station</span>
+            </div>
+
+          </div>
+
+          <!-- Cable Tray & Availability -->
+          <div class="cable-deck">
+            <div class="cable-indicators" aria-label="Three available switchboard cables">
+              <div class="cable-plug is-idle" title="Cable 1 ready">
+                <span class="plug-tip"></span>
+                <span class="plug-barrel"></span>
+                <span class="plug-cord"></span>
+              </div>
+              <div class="cable-plug is-idle" title="Cable 2 ready">
+                <span class="plug-tip"></span>
+                <span class="plug-barrel"></span>
+                <span class="plug-cord"></span>
+              </div>
+              <div class="cable-plug is-idle" title="Cable 3 ready">
+                <span class="plug-tip"></span>
+                <span class="plug-barrel"></span>
+                <span class="plug-cord"></span>
+              </div>
+            </div>
+            <p class="cable-counter">AVAILABLE CABLES: <span>3/3</span></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 6: FOOTER -->
+      <footer class="game-footer">
+        <span class="shift-pill">SHIFT 1 OF 3</span>
+        <p class="footer-hint">Connect callers to the right buildings. Keep the town connected!</p>
+      </footer>
+
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

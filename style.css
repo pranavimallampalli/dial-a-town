@@ -1,0 +1,921 @@
+/* ==========================================================================
+   DIAL-A-TOWN — Milestone 1 Stylesheet
+   Warm vintage telephone exchange meets colourful casual town game.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Design Tokens & Reset
+   -------------------------------------------------------------------------- */
+:root {
+  /* Core Palette */
+  --bg-backdrop: #EDE0C8;
+  --bg-cream: #FAF3E3;
+  --bg-card: #FFFDF7;
+  --bg-muted: #F1E7D3;
+
+  /* Accents */
+  --mustard: #E5A93B;
+  --mustard-soft: #FDF0CD;
+  --mustard-deep: #B87E1B;
+  --teal: #2A7F82;
+  --teal-soft: #E1F2F1;
+  --coral: #E05A47;
+  --coral-soft: #FDE8E4;
+
+  /* Wood & Brass (Switchboard) */
+  --wood-light: #8C5835;
+  --wood-mid: #6E4124;
+  --wood-dark: #4B2B17;
+  --brass-bright: #F4CC6A;
+  --brass-mid: #D39B38;
+  --brass-dark: #8C6018;
+
+  /* Typography & Borders */
+  --ink-primary: #2F241B;
+  --ink-secondary: #6C5A49;
+  --ink-muted: #938270;
+  --border-warm: #E2D4BA;
+
+  /* Layout & Shadows */
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --shadow-shell: 0 18px 42px rgba(68, 43, 21, 0.16), 0 4px 12px rgba(68, 43, 21, 0.08);
+  --shadow-card: 0 3px 10px rgba(68, 43, 21, 0.07);
+  --shadow-wood: inset 0 2px 3px rgba(255, 224, 178, 0.25), 0 8px 18px rgba(45, 24, 10, 0.28);
+
+  --font-sans: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: "Georgia", "Palatino Linotype", serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  color: var(--ink-primary);
+  background:
+    radial-gradient(circle at 20% 15%, rgba(229, 169, 59, 0.18), transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(42, 127, 130, 0.12), transparent 45%),
+    var(--bg-backdrop);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   2. App Shell & Responsive Frame
+   -------------------------------------------------------------------------- */
+.app-backdrop {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  padding: 16px 10px 24px;
+}
+
+.game-shell {
+  width: 100%;
+  max-width: 420px;
+  background-color: var(--bg-cream);
+  border: 2px solid var(--border-warm);
+  border-radius: 24px;
+  box-shadow: var(--shadow-shell);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   3. Section 1: Header & Status Bar
+   -------------------------------------------------------------------------- */
+.game-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.brand-plate {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  background: linear-gradient(135deg, #FFFDF7 0%, #F7ECD5 100%);
+  border: 1.5px solid var(--border-warm);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.brand-emblem {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.brand-text {
+  min-width: 0;
+}
+
+.game-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.28rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink-primary);
+  line-height: 1.1;
+}
+
+.game-tagline {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+  font-style: italic;
+}
+
+.status-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+.status-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 8px;
+  background-color: var(--bg-card);
+  border: 1.5px solid var(--border-warm);
+  border-radius: 999px;
+  box-shadow: 0 2px 5px rgba(68, 43, 21, 0.05);
+  font-size: 0.78rem;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.coin-dot {
+  background-color: var(--mustard);
+  box-shadow: 0 0 0 2px var(--mustard-soft);
+}
+
+.combo-dot {
+  background-color: var(--teal);
+  box-shadow: 0 0 0 2px var(--teal-soft);
+}
+
+.timer-dot {
+  background-color: var(--coral);
+  box-shadow: 0 0 0 2px var(--coral-soft);
+}
+
+.status-label {
+  color: var(--ink-secondary);
+  font-weight: 600;
+}
+
+.status-value {
+  color: var(--ink-primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   4. Section 2: Town Illustration & Building Cards
+   -------------------------------------------------------------------------- */
+.town-section {
+  position: relative;
+}
+
+.town-canvas {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1.5px solid #D8C7A8;
+  background: linear-gradient(180deg, #DDF0F2 0%, #EFF7EA 58%, #DDE8CE 100%);
+  box-shadow: inset 0 2px 8px rgba(42, 127, 130, 0.08), var(--shadow-card);
+  padding-top: 26px;
+}
+
+.town-sky {
+  position: absolute;
+  inset: 0 0 24px 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.sun-glow {
+  position: absolute;
+  top: 8px;
+  right: 18px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFE58F 0%, #F7C252 70%, rgba(247, 194, 82, 0) 100%);
+  opacity: 0.9;
+}
+
+.cloud {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+  height: 12px;
+}
+
+.cloud::before,
+.cloud::after {
+  content: "";
+  position: absolute;
+  background: inherit;
+  border-radius: 50%;
+}
+
+.cloud-1 {
+  top: 10px;
+  left: 24px;
+  width: 38px;
+  animation: drift-cloud 18s ease-in-out infinite alternate;
+}
+
+.cloud-1::before {
+  width: 16px;
+  height: 16px;
+  top: -6px;
+  left: 6px;
+}
+
+.cloud-1::after {
+  width: 12px;
+  height: 12px;
+  top: -4px;
+  right: 6px;
+}
+
+.cloud-2 {
+  top: 16px;
+  left: 56%;
+  width: 30px;
+  opacity: 0.72;
+  animation: drift-cloud 22s ease-in-out infinite alternate-reverse;
+}
+
+.cloud-2::before {
+  width: 13px;
+  height: 13px;
+  top: -5px;
+  left: 5px;
+}
+
+.town-hills {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 58px;
+}
+
+.telephone-wires {
+  position: absolute;
+  top: 22px;
+  left: 0;
+  width: 100%;
+  height: 30px;
+}
+
+.town-row {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  padding: 0 8px 6px;
+  align-items: end;
+}
+
+.building-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(255, 253, 247, 0.72);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  border-radius: var(--radius-sm);
+  padding: 4px 2px 5px;
+  box-shadow: 0 3px 6px rgba(56, 44, 28, 0.1);
+  backdrop-filter: blur(2px);
+}
+
+.building-card.is-unlocked {
+  background: rgba(255, 253, 247, 0.88);
+}
+
+.building-card.is-locked {
+  background: rgba(232, 224, 210, 0.75);
+  border-style: dashed;
+  border-color: #B9AA96;
+}
+
+.building-card.is-locked .building-art {
+  filter: grayscale(0.75) opacity(0.62);
+}
+
+.lock-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: #F6EFE2;
+  border: 1px solid #B9AA96;
+  display: grid;
+  place-items: center;
+  z-index: 3;
+}
+
+.building-art {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 52px;
+}
+
+.building-art svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.building-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  margin-top: 2px;
+  padding: 0 2px;
+}
+
+.building-name {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  text-align: center;
+  line-height: 1.1;
+  word-break: break-word;
+}
+
+.building-card.is-locked .building-name {
+  color: var(--ink-secondary);
+}
+
+.building-jack-dot {
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid var(--brass-dark);
+}
+
+.building-jack-dot.is-ready {
+  background: radial-gradient(circle at 35% 35%, #FFE89E, var(--brass-mid));
+  box-shadow: 0 0 0 1.5px rgba(229, 169, 59, 0.3);
+}
+
+.building-jack-dot.is-locked {
+  background-color: #B4A899;
+  border-color: #7D7165;
+}
+
+.town-road {
+  position: relative;
+  z-index: 1;
+  height: 14px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #C9B393 0 18px,
+      #BEA684 18px 22px
+    );
+  border-top: 2px solid #A89070;
+}
+
+/* --------------------------------------------------------------------------
+   5. Shared Panel Sections (Waiting Calls & Connected Lines)
+   -------------------------------------------------------------------------- */
+.panel-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--ink-secondary);
+}
+
+.section-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: var(--mustard-soft);
+  color: var(--mustard-deep);
+  border: 1px solid rgba(229, 169, 59, 0.45);
+}
+
+.badge-muted {
+  background-color: var(--bg-muted);
+  color: var(--ink-secondary);
+  border-color: var(--border-warm);
+}
+
+/* --------------------------------------------------------------------------
+   6. Section 3: Waiting Caller Cards
+   -------------------------------------------------------------------------- */
+.caller-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.caller-card {
+  background-color: var(--bg-card);
+  border: 1.5px solid var(--border-warm);
+  border-left: 5px solid var(--teal);
+  border-radius: var(--radius-md);
+  padding: 9px 11px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.caller-card.is-urgent {
+  border-color: #F0C2BA;
+  border-left-color: var(--coral);
+  background: linear-gradient(90deg, #FFF5F3 0%, #FFFDF7 35%);
+}
+
+.caller-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.urgency-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.tag-normal {
+  background-color: var(--teal-soft);
+  color: var(--teal);
+}
+
+.tag-urgent {
+  background-color: var(--coral-soft);
+  color: #B93A29;
+}
+
+.urgent-pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--coral);
+  animation: pulse-urgent 1.8s ease-in-out infinite;
+}
+
+.caller-dest {
+  font-size: 0.74rem;
+  color: var(--ink-secondary);
+}
+
+.caller-dest strong {
+  color: var(--ink-primary);
+}
+
+.caller-quote {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.patience-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 1px;
+}
+
+.patience-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.patience-track {
+  flex: 1;
+  height: 6px;
+  background-color: #EDE3D0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.patience-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.fill-normal {
+  background: linear-gradient(90deg, #4BA3A6 0%, var(--teal) 100%);
+}
+
+.fill-urgent {
+  background: linear-gradient(90deg, #F08A6C 0%, var(--coral) 100%);
+}
+
+/* --------------------------------------------------------------------------
+   7. Section 4: Connected Lines (Empty State)
+   -------------------------------------------------------------------------- */
+.empty-lines-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 14px;
+  background-color: rgba(241, 231, 211, 0.55);
+  border: 1.5px dashed #CFC0A5;
+  border-radius: var(--radius-md);
+}
+
+.empty-icon {
+  display: grid;
+  place-items: center;
+  opacity: 0.8;
+}
+
+.empty-message {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+/* --------------------------------------------------------------------------
+   8. Section 5: Vintage Wooden Telephone Switchboard
+   -------------------------------------------------------------------------- */
+.switchboard-cabinet {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.03) 0 14px,
+      rgba(0, 0, 0, 0.04) 14px 28px
+    ),
+    linear-gradient(180deg, var(--wood-light) 0%, var(--wood-mid) 55%, var(--wood-dark) 100%);
+  border: 2px solid #3B2010;
+  border-radius: var(--radius-lg);
+  padding: 12px 10px 11px;
+  box-shadow: var(--shadow-wood);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.cabinet-trim {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+
+.brass-screw {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #FCE39C, var(--brass-mid) 70%, var(--brass-dark));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  position: relative;
+}
+
+.brass-screw::after {
+  content: "";
+  position: absolute;
+  top: 4.5px;
+  left: 2px;
+  right: 2px;
+  height: 1px;
+  background-color: rgba(65, 42, 10, 0.65);
+  transform: rotate(-25deg);
+}
+
+.cabinet-plate {
+  margin: 0;
+  padding: 3px 12px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #3E2810;
+  background: linear-gradient(180deg, #F8DC88 0%, #D9A441 100%);
+  border: 1px solid #8A5E18;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.jack-bank {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  background-color: rgba(34, 18, 9, 0.35);
+  border: 1px solid rgba(255, 219, 165, 0.14);
+  border-radius: var(--radius-md);
+  padding: 10px 6px 8px;
+}
+
+.jack-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.signal-lamp {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.5);
+}
+
+.signal-lamp.is-ready {
+  background: radial-gradient(circle at 35% 35%, #FFF6C4, #F5B83D);
+  box-shadow: 0 0 6px rgba(245, 184, 61, 0.75);
+  animation: lamp-shimmer 3s ease-in-out infinite;
+}
+
+.signal-lamp.is-locked {
+  background-color: #4A3A2E;
+}
+
+.brass-jack {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 30% 30%, var(--brass-bright), var(--brass-mid) 68%, var(--brass-dark));
+  border: 2px solid #4A2D0B;
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.45), inset 0 1px 2px rgba(255, 250, 220, 0.65);
+}
+
+.jack-ring {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #B57D24, #F1C967);
+  border: 1px solid #6E4711;
+}
+
+.jack-hole {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #140C07 45%, #3B281B 100%);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.9);
+}
+
+.jack-slot.is-locked .brass-jack {
+  background: radial-gradient(circle at 30% 30%, #9E8E7B, #6E6051 75%, #463B30);
+  border-color: #31261D;
+  opacity: 0.85;
+}
+
+.jack-slot.is-locked .jack-ring {
+  background: linear-gradient(145deg, #685B4D, #8F8070);
+  border-color: #463B30;
+}
+
+.jack-cap {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background-color: #C7B9A7;
+  display: grid;
+  place-items: center;
+}
+
+.jack-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #FCEFD7;
+  text-align: center;
+  line-height: 1.15;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.jack-slot.is-locked .jack-label {
+  color: #B8A794;
+}
+
+/* Cable Deck */
+.cable-deck {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding-top: 2px;
+}
+
+.cable-indicators {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 18px;
+}
+
+.cable-plug {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.plug-tip {
+  width: 5px;
+  height: 8px;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(90deg, #D9A441, #FCE39C, #B67F21);
+}
+
+.plug-barrel {
+  width: 12px;
+  height: 14px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #C84B39, var(--coral), #A53829);
+  border: 1px solid #4A1C14;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+.cable-plug:nth-child(2) .plug-barrel {
+  background: linear-gradient(90deg, #246E70, var(--teal), #194F51);
+  border-color: #123738;
+}
+
+.cable-plug:nth-child(3) .plug-barrel {
+  background: linear-gradient(90deg, #C9912B, var(--mustard), #9A6C19);
+  border-color: #54390B;
+}
+
+.plug-cord {
+  width: 4px;
+  height: 10px;
+  background-color: #2A1B12;
+  border-radius: 0 0 2px 2px;
+}
+
+.cable-counter {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #F6E6C9;
+  background-color: rgba(28, 15, 7, 0.45);
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 224, 178, 0.16);
+}
+
+.cable-counter span {
+  color: var(--brass-bright);
+}
+
+/* --------------------------------------------------------------------------
+   9. Section 6: Footer
+   -------------------------------------------------------------------------- */
+.game-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+  padding: 2px 4px 2px;
+}
+
+.shift-pill {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--teal);
+  background-color: var(--teal-soft);
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(42, 127, 130, 0.28);
+}
+
+.footer-hint {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+}
+
+/* --------------------------------------------------------------------------
+   10. Subtle Decorative Animations & Responsive Polish
+   -------------------------------------------------------------------------- */
+@keyframes drift-cloud {
+  from {
+    transform: translateX(-4px);
+  }
+  to {
+    transform: translateX(10px);
+  }
+}
+
+@keyframes pulse-urgent {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0.65;
+  }
+}
+
+@keyframes lamp-shimmer {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+
+@media (max-width: 370px) {
+  .app-backdrop {
+    padding: 8px 6px 16px;
+  }
+
+  .game-shell {
+    padding: 10px;
+    border-radius: 18px;
+  }
+
+  .status-pill {
+    font-size: 0.7rem;
+    padding: 5px 4px;
+    gap: 3px;
+  }
+
+  .building-name,
+  .jack-label {
+    font-size: 0.56rem;
+  }
+
+  .brass-jack {
+    width: 34px;
+    height: 34px;
+  }
+}
