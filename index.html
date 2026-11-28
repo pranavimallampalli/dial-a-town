@@ -147,7 +147,7 @@
             </article>
 
             <!-- 4. School (Locked) -->
-            <article class="building-card is-locked" data-building="school">
+            <article class="building-card is-locked" data-building="school" data-building-name="School" aria-disabled="true">
               <span class="lock-badge" aria-label="Locked">
                 <svg viewBox="0 0 16 16" width="10" height="10" fill="none" aria-hidden="true">
                   <rect x="3" y="7" width="10" height="7" rx="1.5" fill="#5E5245"/>
@@ -178,7 +178,7 @@
             </article>
 
             <!-- 5. Railway Station (Locked) -->
-            <article class="building-card is-locked" data-building="railway">
+            <article class="building-card is-locked" data-building="railway" data-building-name="Railway Station" aria-disabled="true">
               <span class="lock-badge" aria-label="Locked">
                 <svg viewBox="0 0 16 16" width="10" height="10" fill="none" aria-hidden="true">
                   <rect x="3" y="7" width="10" height="7" rx="1.5" fill="#5E5245"/>
@@ -222,52 +222,52 @@
 
         <div class="caller-list">
           <!-- Caller Card 1: Normal -->
-          <article class="caller-card is-normal">
-            <div class="caller-top">
+          <button type="button" class="caller-card is-normal" data-caller-id="caller-1" data-destination="farm" aria-pressed="false">
+            <span class="caller-top">
               <span class="urgency-tag tag-normal">NORMAL</span>
               <span class="caller-dest">Destination: <strong>Farm</strong>.</span>
-            </div>
-            <p class="caller-quote">"The irrigation pump stopped!"</p>
-            <div class="patience-wrap" aria-label="Patience bar placeholder">
+            </span>
+            <span class="caller-quote">"The irrigation pump stopped!"</span>
+            <span class="patience-wrap" aria-label="Patience bar placeholder">
               <span class="patience-label">Patience</span>
-              <div class="patience-track">
-                <div class="patience-fill fill-normal" style="width: 82%;"></div>
-              </div>
-            </div>
-          </article>
+              <span class="patience-track">
+                <span class="patience-fill fill-normal" style="width: 82%;"></span>
+              </span>
+            </span>
+          </button>
 
           <!-- Caller Card 2: Urgent -->
-          <article class="caller-card is-urgent">
-            <div class="caller-top">
+          <button type="button" class="caller-card is-urgent" data-caller-id="caller-2" data-destination="hospital" aria-pressed="false">
+            <span class="caller-top">
               <span class="urgency-tag tag-urgent">
                 <span class="urgent-pulse" aria-hidden="true"></span>
                 URGENT
               </span>
               <span class="caller-dest">Destination: <strong>Hospital</strong>.</span>
-            </div>
-            <p class="caller-quote">"Someone needs medical help!"</p>
-            <div class="patience-wrap" aria-label="Urgent patience bar placeholder">
+            </span>
+            <span class="caller-quote">"Someone needs medical help!"</span>
+            <span class="patience-wrap" aria-label="Urgent patience bar placeholder">
               <span class="patience-label">Patience</span>
-              <div class="patience-track">
-                <div class="patience-fill fill-urgent" style="width: 48%;"></div>
-              </div>
-            </div>
-          </article>
+              <span class="patience-track">
+                <span class="patience-fill fill-urgent" style="width: 48%;"></span>
+              </span>
+            </span>
+          </button>
 
           <!-- Caller Card 3: Normal -->
-          <article class="caller-card is-normal">
-            <div class="caller-top">
+          <button type="button" class="caller-card is-normal" data-caller-id="caller-3" data-destination="home" aria-pressed="false">
+            <span class="caller-top">
               <span class="urgency-tag tag-normal">NORMAL</span>
               <span class="caller-dest">Destination: <strong>Home</strong>.</span>
-            </div>
-            <p class="caller-quote">"The family phone is disconnected!"</p>
-            <div class="patience-wrap" aria-label="Patience bar placeholder">
+            </span>
+            <span class="caller-quote">"The family phone is disconnected!"</span>
+            <span class="patience-wrap" aria-label="Patience bar placeholder">
               <span class="patience-label">Patience</span>
-              <div class="patience-track">
-                <div class="patience-fill fill-normal" style="width: 74%;"></div>
-              </div>
-            </div>
-          </article>
+              <span class="patience-track">
+                <span class="patience-fill fill-normal" style="width: 74%;"></span>
+              </span>
+            </span>
+          </button>
         </div>
       </section>
 
@@ -288,6 +288,12 @@
         </div>
       </section>
 
+      <!-- INTERACTION FEEDBACK BANNER -->
+      <div class="feedback-banner is-neutral" id="feedback-banner" role="status" aria-live="polite">
+        <span class="feedback-dot" aria-hidden="true"></span>
+        <span class="feedback-text" id="feedback-text">Tap a waiting caller to begin connecting.</span>
+      </div>
+
       <!-- SECTION 5: TELEPHONE SWITCHBOARD -->
       <section class="switchboard-section" aria-labelledby="switchboard-heading">
         <div class="switchboard-cabinet">
@@ -300,39 +306,39 @@
           <!-- 5 Brass Jacks -->
           <div class="jack-bank" role="group" aria-label="Switchboard Building Jacks">
 
-            <div class="jack-slot is-available" data-jack="home">
+            <button type="button" class="jack-slot is-available" data-jack="home" data-building-name="Home" aria-label="Connect to Home jack">
               <span class="signal-lamp is-ready" aria-hidden="true"></span>
-              <div class="brass-jack" aria-label="Home jack available">
+              <span class="brass-jack" aria-hidden="true">
                 <span class="jack-ring">
                   <span class="jack-hole"></span>
                 </span>
-              </div>
+              </span>
               <span class="jack-label">Home</span>
-            </div>
+            </button>
 
-            <div class="jack-slot is-available" data-jack="hospital">
+            <button type="button" class="jack-slot is-available" data-jack="hospital" data-building-name="Hospital" aria-label="Connect to Hospital jack">
               <span class="signal-lamp is-ready" aria-hidden="true"></span>
-              <div class="brass-jack" aria-label="Hospital jack available">
+              <span class="brass-jack" aria-hidden="true">
                 <span class="jack-ring">
                   <span class="jack-hole"></span>
                 </span>
-              </div>
+              </span>
               <span class="jack-label">Hospital</span>
-            </div>
+            </button>
 
-            <div class="jack-slot is-available" data-jack="farm">
+            <button type="button" class="jack-slot is-available" data-jack="farm" data-building-name="Farm" aria-label="Connect to Farm jack">
               <span class="signal-lamp is-ready" aria-hidden="true"></span>
-              <div class="brass-jack" aria-label="Farm jack available">
+              <span class="brass-jack" aria-hidden="true">
                 <span class="jack-ring">
                   <span class="jack-hole"></span>
                 </span>
-              </div>
+              </span>
               <span class="jack-label">Farm</span>
-            </div>
+            </button>
 
-            <div class="jack-slot is-locked" data-jack="school">
+            <button type="button" class="jack-slot is-locked" data-jack="school" data-building-name="School" aria-disabled="true" aria-label="School jack locked">
               <span class="signal-lamp is-locked" aria-hidden="true"></span>
-              <div class="brass-jack" aria-label="School jack locked">
+              <span class="brass-jack" aria-hidden="true">
                 <span class="jack-ring">
                   <span class="jack-cap">
                     <svg viewBox="0 0 14 14" width="10" height="10" fill="none" aria-hidden="true">
@@ -341,13 +347,13 @@
                     </svg>
                   </span>
                 </span>
-              </div>
+              </span>
               <span class="jack-label">School</span>
-            </div>
+            </button>
 
-            <div class="jack-slot is-locked" data-jack="railway">
+            <button type="button" class="jack-slot is-locked" data-jack="railway" data-building-name="Railway Station" aria-disabled="true" aria-label="Railway Station jack locked">
               <span class="signal-lamp is-locked" aria-hidden="true"></span>
-              <div class="brass-jack" aria-label="Railway Station jack locked">
+              <span class="brass-jack" aria-hidden="true">
                 <span class="jack-ring">
                   <span class="jack-cap">
                     <svg viewBox="0 0 14 14" width="10" height="10" fill="none" aria-hidden="true">
@@ -356,9 +362,9 @@
                     </svg>
                   </span>
                 </span>
-              </div>
+              </span>
               <span class="jack-label">Railway Station</span>
-            </div>
+            </button>
 
           </div>
 

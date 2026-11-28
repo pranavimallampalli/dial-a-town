@@ -337,6 +337,24 @@ body {
   background: rgba(232, 224, 210, 0.75);
   border-style: dashed;
   border-color: #B9AA96;
+  cursor: pointer;
+}
+
+.building-card.is-correct {
+  border-color: var(--teal);
+  background: #ECFAF8;
+  box-shadow: 0 0 0 3px rgba(42, 127, 130, 0.35), 0 6px 14px rgba(42, 127, 130, 0.22);
+  transform: translateY(-2px);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.building-card.is-correct .building-jack-dot.is-ready {
+  background: radial-gradient(circle at 35% 35%, #9FF2EC, var(--teal));
+  box-shadow: 0 0 0 2.5px rgba(42, 127, 130, 0.35);
+}
+
+.building-card.is-wrong {
+  animation: shake-horizontal 360ms ease;
 }
 
 .building-card.is-locked .building-art {
@@ -474,6 +492,12 @@ body {
 }
 
 .caller-card {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   background-color: var(--bg-card);
   border: 1.5px solid var(--border-warm);
   border-left: 5px solid var(--teal);
@@ -483,6 +507,17 @@ body {
   display: flex;
   flex-direction: column;
   gap: 5px;
+  transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease, background-color 140ms ease;
+}
+
+.caller-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(68, 43, 21, 0.1);
+}
+
+.caller-card:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
 }
 
 .caller-card.is-urgent {
@@ -491,11 +526,27 @@ body {
   background: linear-gradient(90deg, #FFF5F3 0%, #FFFDF7 35%);
 }
 
+.caller-card.is-selected {
+  border-color: var(--mustard);
+  border-left-color: var(--mustard-deep);
+  background: linear-gradient(90deg, #FFF6DF 0%, #FFFDF7 55%);
+  box-shadow: 0 0 0 3px rgba(229, 169, 59, 0.35), 0 6px 14px rgba(68, 43, 21, 0.12);
+  transform: translateY(-1px);
+}
+
+.caller-card.is-correct {
+  border-color: var(--teal);
+  border-left-color: var(--teal);
+  background: linear-gradient(90deg, #E3F6F4 0%, #FFFDF7 65%);
+  box-shadow: 0 0 0 3px rgba(42, 127, 130, 0.35), 0 6px 14px rgba(42, 127, 130, 0.18);
+}
+
 .caller-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  width: 100%;
   flex-wrap: wrap;
 }
 
@@ -538,6 +589,7 @@ body {
 }
 
 .caller-quote {
+  display: block;
   margin: 0;
   font-size: 0.9rem;
   font-weight: 700;
@@ -548,6 +600,7 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
+  width: 100%;
   margin-top: 1px;
 }
 
@@ -603,6 +656,73 @@ body {
   font-size: 0.84rem;
   font-weight: 600;
   color: var(--ink-secondary);
+}
+
+/* --------------------------------------------------------------------------
+   7B. Interaction Feedback Banner
+   -------------------------------------------------------------------------- */
+.feedback-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-warm);
+  background-color: var(--bg-card);
+  box-shadow: var(--shadow-card);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.feedback-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background-color: var(--ink-muted);
+}
+
+.feedback-banner.is-prompt {
+  background-color: var(--mustard-soft);
+  border-color: var(--mustard);
+  color: #6B490A;
+}
+
+.feedback-banner.is-prompt .feedback-dot {
+  background-color: var(--mustard-deep);
+}
+
+.feedback-banner.is-success {
+  background-color: var(--teal-soft);
+  border-color: var(--teal);
+  color: #1A5759;
+}
+
+.feedback-banner.is-success .feedback-dot {
+  background-color: var(--teal);
+}
+
+.feedback-banner.is-error {
+  background-color: var(--coral-soft);
+  border-color: var(--coral);
+  color: #8F2B1D;
+}
+
+.feedback-banner.is-error .feedback-dot {
+  background-color: var(--coral);
+}
+
+.feedback-banner.is-locked {
+  background-color: #EFE8DB;
+  border-color: #B9AA96;
+  color: #5E5245;
+}
+
+.feedback-banner.is-locked .feedback-dot {
+  background-color: #7D7165;
 }
 
 /* --------------------------------------------------------------------------
@@ -680,6 +800,57 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 5px;
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms ease;
+}
+
+.jack-slot:hover .brass-jack {
+  transform: scale(1.05);
+}
+
+.jack-slot:active .brass-jack {
+  transform: scale(0.96);
+}
+
+.jack-slot:focus-visible {
+  outline: 2px solid var(--brass-bright);
+  outline-offset: 2px;
+}
+
+.jack-slot.is-locked {
+  cursor: not-allowed;
+}
+
+.jack-slot.is-locked:hover .brass-jack,
+.jack-slot.is-locked:active .brass-jack {
+  transform: none;
+}
+
+.jack-slot.is-correct .signal-lamp.is-ready {
+  background: radial-gradient(circle at 35% 35%, #D9FFF9, #3CC4BE);
+  box-shadow: 0 0 10px rgba(60, 196, 190, 0.95);
+}
+
+.jack-slot.is-correct .brass-jack {
+  border-color: #26A69A;
+  box-shadow: 0 0 0 3px rgba(60, 196, 190, 0.55), 0 3px 8px rgba(0, 0, 0, 0.45);
+  transform: scale(1.08);
+}
+
+.jack-slot.is-wrong {
+  animation: shake-horizontal 360ms ease;
+}
+
+.jack-slot.is-wrong .brass-jack {
+  border-color: var(--coral);
+  box-shadow: 0 0 0 3px rgba(224, 90, 71, 0.6), 0 3px 8px rgba(0, 0, 0, 0.45);
 }
 
 .signal-lamp {
@@ -890,6 +1061,24 @@ body {
   }
   50% {
     opacity: 0.72;
+  }
+}
+
+@keyframes shake-horizontal {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-4px);
+  }
+  40% {
+    transform: translateX(4px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(3px);
   }
 }
 
