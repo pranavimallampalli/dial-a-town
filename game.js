@@ -1,8 +1,7 @@
 /* ==========================================================================
-   DIAL-A-TOWN — Milestone 4: Tap-to-Connect Caller & Active-Line Flow
-   Preserves M1–M3 data-driven town/jacks/cables and adds 18 caller entries,
-   caller card generation, selection switching, strict silent no-ops for no
-   selected caller / locked jacks, active-call transfers, and combo reset.
+   DIAL-A-TOWN — Milestone 5: Cable Occupancy & Disconnect
+   Preserves M1–M4 features and adds freeCables tracking, per-call cable
+   assignment, occupied-jack blocking, call completion blinking, and unplugging.
    ========================================================================== */
 
 (() => {
@@ -29,13 +28,13 @@
       threeStars: 0.9
     },
     startingCables: 3,
+    callPollIntervalMs: 200,
     tapDebounceMs: 220,
     feedbackDurationMs: 750
   };
 
   /**
    * Town buildings & switchboard jack blueprint.
-   * Each entry carries id, name, inline SVG icon, and initial unlocked status.
    */
   const BUILDINGS = [
     {
@@ -127,7 +126,6 @@
 
   /**
    * Caller entries catalog (18 entries covering town requests & urgencies).
-   * Callers for unlocked buildings are shown in the waiting queue in M4.
    */
   const CALLERS = [
     { id: "caller-1", text: "The irrigation pump stopped!", destination: "farm", urgency: "normal" },
@@ -164,6 +162,14 @@
     </svg>
   `;
 
+  function createCablePool(count) {
+    const cables = [];
+    for (let i = 1; i <= count; i += 1) {
+      cables.push({ id: i, busy: false, buildingId: null });
+    }
+    return cables;
+  }
+
   /**
    * Central game state for the current session.
    */
@@ -172,7 +178,8 @@
     coins: 0,
     combo: 0,
     totalCables: CONFIG.startingCables,
-    availableCables: CONFIG.startingCables,
+    freeCables: CONFIG.startingCables,
+    cables: createCablePool(CONFIG.startingCables),
     buildings: BUILDINGS.map((building) => ({ ...building })),
     waitingCallers: CALLERS.map((caller) => ({ ...caller })),
     activeCalls: [],
@@ -183,6 +190,7 @@
   };
 
   const activeTimers = new Map();
+  let callMonitorTimer = null;
 
   function getUIElements() {
     return {
@@ -207,18 +215,41 @@
     return state.buildings.find((b) => b.id === buildingId) || null;
   }
 
+  function getActiveCallByBuilding(buildingId) {
+    return state.activeCalls.find((call) => call.buildingId === buildingId) || null;
+  }
+
+  function getRandomCallDurationMs() {
+    const { min, max } = CONFIG.callDuration;
+    const seconds = min + Math.random() * (max - min);
+    return Math.round(seconds * 1000);
+  }
+
+  function syncFreeCablesCount() {
+    state.freeCables = state.cables.filter((cable) => !cable.busy).length;
+  }
+
   /**
-   * Renders all town building cards from state.buildings.
+   * Renders all town building cards from state.buildings & active call occupancy.
    */
   function renderTownBuildings(ui) {
     if (!ui.townBuildings) return;
 
     ui.townBuildings.innerHTML = state.buildings
       .map((building) => {
+        const activeCall = getActiveCallByBuilding(building.id);
         const stateClass = building.unlocked ? "is-unlocked" : "is-locked";
-        const dotClass = building.unlocked ? "is-ready" : "is-locked";
-        const dotTitle = building.unlocked ? "Telephone jack active" : "Telephone jack locked";
-        const dotLabel = `${building.name} jack ${building.unlocked ? "active" : "locked"}`;
+        let dotClass = building.unlocked ? "is-ready" : "is-locked";
+        let dotTitle = building.unlocked ? "Telephone jack active" : "Telephone jack locked";
+
+        if (activeCall) {
+          dotClass = activeCall.completed ? "is-blinking" : "is-busy";
+          dotTitle = activeCall.completed
+            ? "Call finished — unplug jack"
+            : "Call in progress";
+        }
+
+        const dotLabel = `${building.name} jack ${building.unlocked ? (activeCall ? (activeCall.completed ? "blinking" : "busy") : "active") : "locked"}`;
         const disabledAttr = building.unlocked ? "" : ' aria-disabled="true"';
         const lockBadge = building.unlocked
           ? ""
@@ -239,22 +270,37 @@
   }
 
   /**
-   * Renders one switchboard jack per building from state.buildings.
+   * Renders one switchboard jack per building with idle, busy, blinking, or locked state.
    */
   function renderSwitchboardJacks(ui) {
     if (!ui.jackBank) return;
 
     ui.jackBank.innerHTML = state.buildings
       .map((building) => {
-        const slotClass = building.unlocked ? "is-available" : "is-locked";
-        const lampClass = building.unlocked ? "is-ready" : "is-locked";
+        const activeCall = getActiveCallByBuilding(building.id);
+        let slotClass = "is-locked";
+        let lampClass = "is-locked";
+        let ariaLabel = `${building.name} jack locked`;
+        let jackCenter = `<span class="jack-cap">${JACK_LOCK_ICON_SVG}</span>`;
+
+        if (building.unlocked) {
+          if (activeCall) {
+            const isCompleted = activeCall.completed;
+            slotClass = isCompleted ? "is-busy is-blinking" : "is-busy";
+            lampClass = isCompleted ? "is-blinking" : "is-busy";
+            ariaLabel = isCompleted
+              ? `${building.name} call finished — tap to unplug Cable ${activeCall.cableId}`
+              : `${building.name} jack busy with Cable ${activeCall.cableId}`;
+            jackCenter = `<span class="jack-plugged-pin cable-${activeCall.cableId}"></span>`;
+          } else {
+            slotClass = "is-available";
+            lampClass = "is-ready";
+            ariaLabel = `Connect to ${building.name} jack`;
+            jackCenter = '<span class="jack-hole"></span>';
+          }
+        }
+
         const disabledAttr = building.unlocked ? "" : ' aria-disabled="true"';
-        const ariaLabel = building.unlocked
-          ? `Connect to ${building.name} jack`
-          : `${building.name} jack locked`;
-        const jackCenter = building.unlocked
-          ? '<span class="jack-hole"></span>'
-          : `<span class="jack-cap">${JACK_LOCK_ICON_SVG}</span>`;
 
         return `
           <button type="button" class="jack-slot ${slotClass}" data-jack="${building.id}" data-building-name="${building.name}"${disabledAttr} aria-label="${ariaLabel}">
@@ -270,26 +316,32 @@
   }
 
   /**
-   * Renders the starting cable indicators and cable count from state.
+   * Renders cable indicators and free cable counter from state.cables & state.freeCables.
    */
   function renderCablePool(ui) {
+    syncFreeCablesCount();
+
     if (ui.cableIndicators) {
-      const plugs = [];
-      for (let i = 1; i <= state.totalCables; i += 1) {
-        const isAvailable = i <= state.availableCables;
-        plugs.push(`
-          <div class="cable-plug ${isAvailable ? "is-idle" : "is-busy"}" title="Cable ${i} ${isAvailable ? "ready" : "in use"}">
-            <span class="plug-tip"></span>
-            <span class="plug-barrel"></span>
-            <span class="plug-cord"></span>
-          </div>
-        `);
-      }
-      ui.cableIndicators.innerHTML = plugs.join("");
+      ui.cableIndicators.innerHTML = state.cables
+        .map((cable) => {
+          const statusClass = cable.busy ? "is-busy" : "is-idle";
+          const title = cable.busy
+            ? `Cable ${cable.id} in use`
+            : `Cable ${cable.id} ready`;
+
+          return `
+            <div class="cable-plug ${statusClass}" data-cable-id="${cable.id}" title="${title}">
+              <span class="plug-tip"></span>
+              <span class="plug-barrel"></span>
+              <span class="plug-cord"></span>
+            </div>
+          `;
+        })
+        .join("");
     }
 
     if (ui.cableCount) {
-      ui.cableCount.textContent = `${state.availableCables}/${state.totalCables}`;
+      ui.cableCount.textContent = `${state.freeCables}/${state.totalCables}`;
     }
   }
 
@@ -409,20 +461,33 @@
       const fragment = document.createDocumentFragment();
       state.activeCalls.forEach((call) => {
         const card = document.createElement("article");
-        const isJustConnected = call.id === state.lastConnectedId;
-        card.className = `active-call-card${isJustConnected ? " is-just-connected" : ""}`;
+        const isJustConnected = call.id === state.lastConnectedId && !call.completed;
+        card.className = `active-call-card${call.completed ? " is-completed" : ""}${isJustConnected ? " is-just-connected" : ""}`;
         card.dataset.activeCallerId = call.id;
+        card.dataset.building = call.buildingId;
 
         const top = document.createElement("div");
         top.className = "active-call-top";
 
-        const badge = document.createElement("span");
-        badge.className = "active-line-badge";
+        const badges = document.createElement("span");
+        badges.className = "active-call-badges";
+
+        const statusBadge = document.createElement("span");
+        statusBadge.className = "active-line-badge";
         const dot = document.createElement("span");
         dot.className = "active-line-dot";
         dot.setAttribute("aria-hidden", "true");
-        badge.appendChild(dot);
-        badge.appendChild(document.createTextNode("CONNECTED"));
+        statusBadge.appendChild(dot);
+        statusBadge.appendChild(
+          document.createTextNode(call.completed ? "UNPLUG JACK" : "CONNECTED")
+        );
+
+        const cablePill = document.createElement("span");
+        cablePill.className = "active-cable-pill";
+        cablePill.textContent = `CABLE #${call.cableId}`;
+
+        badges.appendChild(statusBadge);
+        badges.appendChild(cablePill);
 
         const dest = document.createElement("span");
         dest.className = "active-call-dest";
@@ -431,7 +496,7 @@
         destStrong.textContent = call.buildingName;
         dest.appendChild(destStrong);
 
-        top.appendChild(badge);
+        top.appendChild(badges);
         top.appendChild(dest);
 
         const quote = document.createElement("p");
@@ -539,17 +604,92 @@
     setFeedback(ui, "Caller selected — now tap a building jack on the switchboard.", "prompt");
   }
 
+  /**
+   * Disconnects a completed call when its blinking jack is tapped and returns its cable.
+   */
+  function disconnectActiveCall(ui, activeCall, jackEl) {
+    state.activeCalls = state.activeCalls.filter((call) => call.id !== activeCall.id);
+
+    const assignedCable = state.cables.find((cable) => cable.id === activeCall.cableId);
+    if (assignedCable) {
+      assignedCable.busy = false;
+      assignedCable.buildingId = null;
+    }
+    syncFreeCablesCount();
+
+    if (state.lastConnectedId === activeCall.id) {
+      state.lastConnectedId = null;
+    }
+
+    renderTownBuildings(ui);
+    renderSwitchboardJacks(ui);
+    renderCablePool(ui);
+    renderActiveCalls(ui);
+
+    const refreshedJack = ui.jackBank
+      ? ui.jackBank.querySelector(`.jack-slot[data-jack="${activeCall.buildingId}"]`)
+      : jackEl;
+    flashElementClass(refreshedJack, "is-correct", 450);
+
+    setFeedback(
+      ui,
+      `Unplugged ${activeCall.buildingName}! Cable #${activeCall.cableId} returned (${state.freeCables}/${state.totalCables} free).`,
+      "success"
+    );
+  }
+
   function handleJackTap(ui, jackEl) {
     if (isDuplicateTap(jackEl)) return;
 
-    // Requirement 5: Tapping a jack without a selected caller must do nothing.
-    if (!state.selectedCallerId) return;
-
     const jackId = jackEl.dataset.jack;
     const building = getBuildingById(jackId);
+    const buildingName = (building && building.name) || jackEl.dataset.buildingName || "Building";
 
-    // Requirement 6: Tapping a locked jack must do nothing.
+    // Locked jacks must remain inert.
     if (jackEl.classList.contains("is-locked") || (building && !building.unlocked)) {
+      return;
+    }
+
+    // Check if the tapped building jack currently hosts an active call.
+    const existingCall = getActiveCallByBuilding(jackId);
+    if (existingCall) {
+      if (existingCall.completed) {
+        disconnectActiveCall(ui, existingCall, jackEl);
+      } else if (state.selectedCallerId && state.freeCables <= 0) {
+        flashElementClass(jackEl, "is-wrong", 400);
+        setFeedback(
+          ui,
+          "No free cables! Tap a blinking jack to unplug a finished call.",
+          "error"
+        );
+      } else if (state.selectedCallerId) {
+        flashElementClass(jackEl, "is-wrong", 400);
+        setFeedback(
+          ui,
+          `${buildingName} line is busy! Wait for its jack to blink before unplugging.`,
+          "error"
+        );
+      } else {
+        flashElementClass(jackEl, "is-wrong", 400);
+        setFeedback(
+          ui,
+          `Call at ${buildingName} is still in progress — wait for the jack to blink!`,
+          "prompt"
+        );
+      }
+      return;
+    }
+
+    // Tapping a free jack without a selected caller does nothing.
+    if (!state.selectedCallerId) return;
+
+    // Block new connections when no free cables remain.
+    if (state.freeCables <= 0) {
+      setFeedback(
+        ui,
+        "No free cables! Tap a blinking jack to unplug a finished call.",
+        "error"
+      );
       return;
     }
 
@@ -563,36 +703,93 @@
 
     const selectedCaller = state.waitingCallers[selectedCallerIndex];
     const selectedCard = getCallerCardById(ui, selectedCaller.id);
-    const buildingName = (building && building.name) || jackEl.dataset.buildingName || "Building";
 
-    // Requirement 7: Compare selected caller's destination with tapped jack.
     if (jackId === selectedCaller.destination) {
-      // Requirement 8: Remove from waiting callers, move to active calls, green flash.
+      const freeCable = state.cables.find((cable) => !cable.busy);
+      if (!freeCable) {
+        syncFreeCablesCount();
+        renderCablePool(ui);
+        setFeedback(ui, "No free cables! Tap a blinking jack to unplug a finished call.", "error");
+        return;
+      }
+
+      const durationMs = getRandomCallDurationMs();
+      const now = Date.now();
+
+      freeCable.busy = true;
+      freeCable.buildingId = jackId;
+      syncFreeCablesCount();
+
       state.waitingCallers.splice(selectedCallerIndex, 1);
       state.activeCalls.unshift({
         ...selectedCaller,
         buildingId: jackId,
-        buildingName
+        buildingName,
+        cableId: freeCable.id,
+        startTime: now,
+        endTime: now + durationMs,
+        durationMs,
+        completed: false
       });
       state.lastConnectedId = selectedCaller.id;
       state.selectedCallerId = null;
 
       renderWaitingCallers(ui);
       renderActiveCalls(ui);
+      renderTownBuildings(ui);
+      renderSwitchboardJacks(ui);
+      renderCablePool(ui);
 
+      const refreshedJack = ui.jackBank
+        ? ui.jackBank.querySelector(`.jack-slot[data-jack="${jackId}"]`)
+        : null;
       const buildingCard = ui.townBuildings
         ? ui.townBuildings.querySelector(`.building-card[data-building="${jackId}"]`)
         : null;
-      flashElementClass(jackEl, "is-correct", CONFIG.feedbackDurationMs);
+
+      flashElementClass(refreshedJack, "is-correct", CONFIG.feedbackDurationMs);
       flashElementClass(buildingCard, "is-correct", CONFIG.feedbackDurationMs);
-      setFeedback(ui, `Connection successful! Connected to ${buildingName}.`, "success");
+      setFeedback(
+        ui,
+        `Connection successful! ${buildingName} on Cable #${freeCable.id} (${state.freeCables}/${state.totalCables} free).`,
+        "success"
+      );
     } else {
-      // Requirement 9: Shake the caller card, keep it in waiting list, reset combo.
       state.combo = 0;
       syncComboHUD(ui);
       flashElementClass(selectedCard, "is-wrong", 450);
       setFeedback(ui, "Wrong destination! Try again.", "error");
     }
+  }
+
+  /**
+   * Checks active calls against their endTime and lights up blinking jacks upon completion.
+   */
+  function checkCompletedCalls(ui) {
+    if (state.activeCalls.length === 0) return;
+
+    const now = Date.now();
+    let anyCompletedNow = false;
+
+    state.activeCalls.forEach((call) => {
+      if (!call.completed && now >= call.endTime) {
+        call.completed = true;
+        anyCompletedNow = true;
+      }
+    });
+
+    if (anyCompletedNow) {
+      renderTownBuildings(ui);
+      renderSwitchboardJacks(ui);
+      renderActiveCalls(ui);
+    }
+  }
+
+  function startCallCompletionMonitor(ui) {
+    if (callMonitorTimer !== null) {
+      clearInterval(callMonitorTimer);
+    }
+    callMonitorTimer = setInterval(() => checkCompletedCalls(ui), CONFIG.callPollIntervalMs);
   }
 
   function bindEvents(ui) {
@@ -624,12 +821,14 @@
     renderActiveCalls(ui);
     syncComboHUD(ui);
     bindEvents(ui);
+    startCallCompletionMonitor(ui);
 
     window.DialATown = {
       config: CONFIG,
       buildings: BUILDINGS,
       callers: CALLERS,
       createCallerCard,
+      checkCompletedCalls: () => checkCompletedCalls(ui),
       state,
       ui
     };

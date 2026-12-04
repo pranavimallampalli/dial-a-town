@@ -464,6 +464,16 @@ body {
   box-shadow: 0 0 0 1.5px rgba(229, 169, 59, 0.3);
 }
 
+.building-jack-dot.is-busy {
+  background: radial-gradient(circle at 35% 35%, #A9F5C7, #2E9E5B);
+  box-shadow: 0 0 0 2px rgba(46, 158, 91, 0.35);
+}
+
+.building-jack-dot.is-blinking {
+  background: radial-gradient(circle at 35% 35%, #FFF4B8, #FF9F1C);
+  animation: jack-lamp-blink 650ms ease-in-out infinite;
+}
+
 .building-jack-dot.is-locked {
   background-color: #B4A899;
   border-color: var(--warm-brown-ash);
@@ -721,11 +731,24 @@ body {
   animation: connection-flash 750ms ease;
 }
 
+.active-call-card.is-completed {
+  background: linear-gradient(90deg, #FFF5D6 0%, var(--warm-cream-card) 60%);
+  border-color: var(--mustard);
+  border-left-color: #E08A1E;
+}
+
 .active-call-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.active-call-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .active-line-badge {
@@ -741,11 +764,32 @@ body {
   color: #1F7A44;
 }
 
+.active-call-card.is-completed .active-line-badge {
+  background-color: var(--mustard-soft);
+  color: #9A5B08;
+}
+
 .active-line-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background-color: #2E9E5B;
+}
+
+.active-call-card.is-completed .active-line-dot {
+  background-color: #F59E0B;
+  animation: pulse-urgent 700ms ease-in-out infinite;
+}
+
+.active-cable-pill {
+  font-size: 0.63rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background-color: var(--bg-muted);
+  color: var(--ink-secondary);
+  border: 1px solid var(--border-warm);
 }
 
 .active-call-dest {
@@ -1002,8 +1046,49 @@ body {
   animation: lamp-shimmer 3s ease-in-out infinite;
 }
 
+.signal-lamp.is-busy {
+  background: radial-gradient(circle at 35% 35%, #B8FFD6, #2E9E5B);
+  box-shadow: 0 0 8px rgba(46, 158, 91, 0.9);
+}
+
+.signal-lamp.is-blinking {
+  background: radial-gradient(circle at 35% 35%, #FFF7BA, #FF9F1C);
+  box-shadow: 0 0 11px rgba(255, 179, 43, 0.95);
+  animation: jack-lamp-blink 550ms ease-in-out infinite;
+}
+
 .signal-lamp.is-locked {
   background-color: #4A3A2E;
+}
+
+.jack-slot.is-busy .brass-jack {
+  border-color: #2E9E5B;
+  box-shadow: 0 0 0 2.5px rgba(46, 158, 91, 0.55), 0 3px 6px rgba(0, 0, 0, 0.45);
+}
+
+.jack-slot.is-blinking .brass-jack {
+  border-color: #FFCA3A;
+  animation: jack-ring-blink 650ms ease-in-out infinite;
+}
+
+.jack-plugged-pin {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid #2A1B12;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.45), 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+.jack-plugged-pin.cable-1 {
+  background: radial-gradient(circle at 35% 35%, #FF8E7D, var(--coral));
+}
+
+.jack-plugged-pin.cable-2 {
+  background: radial-gradient(circle at 35% 35%, #6AD2D6, var(--teal));
+}
+
+.jack-plugged-pin.cable-3 {
+  background: radial-gradient(circle at 35% 35%, #FFE082, var(--mustard));
 }
 
 .brass-jack {
@@ -1090,6 +1175,13 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
+  transition: opacity 180ms ease, transform 180ms ease, filter 180ms ease;
+}
+
+.cable-plug.is-busy {
+  opacity: 0.28;
+  transform: translateY(4px) scale(0.92);
+  filter: grayscale(0.65);
 }
 
 .plug-tip {
@@ -1232,6 +1324,30 @@ body {
   100% {
     transform: scale(1);
     box-shadow: var(--shadow-card);
+  }
+}
+
+@keyframes jack-lamp-blink {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1.15);
+    box-shadow: 0 0 12px rgba(255, 196, 61, 0.95);
+  }
+  50% {
+    opacity: 0.28;
+    transform: scale(0.9);
+    box-shadow: none;
+  }
+}
+
+@keyframes jack-ring-blink {
+  0%, 100% {
+    box-shadow: 0 0 0 4px rgba(255, 202, 58, 0.78), 0 3px 8px rgba(0, 0, 0, 0.45);
+    transform: scale(1.07);
+  }
+  50% {
+    box-shadow: 0 0 0 1px rgba(255, 202, 58, 0.25), 0 3px 5px rgba(0, 0, 0, 0.45);
+    transform: scale(1);
   }
 }
 
