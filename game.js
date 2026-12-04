@@ -1,34 +1,183 @@
 /* ==========================================================================
-   DIAL-A-TOWN — Milestone 2: Basic Tap-to-Connect Interaction
-   Handles caller selection, building jack validation, and visual feedback.
-   Strict M2 scope: no cable occupancy, timers, scoring, or call lifecycle.
+   DIAL-A-TOWN — Milestone 4: Tap-to-Connect Caller & Active-Line Flow
+   Preserves M1–M3 data-driven town/jacks/cables and adds 18 caller entries,
+   caller card generation, selection switching, strict silent no-ops for no
+   selected caller / locked jacks, active-call transfers, and combo reset.
    ========================================================================== */
 
 (() => {
   "use strict";
 
-  const GAME_CONFIG = {
+  /**
+   * Central game balance & setup configuration (Notion Section 6).
+   */
+  const CONFIG = {
     totalShifts: 3,
-    shiftDurationSeconds: 90,
-    initialCables: 3,
+    shiftLength: 90,
+    normalPatience: 15,
+    urgentPatience: 8,
+    callDuration: { min: 4, max: 7 },
+    normalCoins: 10,
+    urgentCoins: 20,
+    comboMultipliers: [
+      { minCombo: 6, multiplier: 2 },
+      { minCombo: 3, multiplier: 1.5 }
+    ],
+    starThresholds: {
+      oneStar: 0.5,
+      twoStars: 0.75,
+      threeStars: 0.9
+    },
+    startingCables: 3,
     tapDebounceMs: 220,
-    feedbackDurationMs: 850,
-    buildings: [
-      { id: "home", name: "Home", unlocked: true },
-      { id: "hospital", name: "Hospital", unlocked: true },
-      { id: "farm", name: "Farm", unlocked: true },
-      { id: "school", name: "School", unlocked: false },
-      { id: "railway", name: "Railway Station", unlocked: false }
-    ]
+    feedbackDurationMs: 750
   };
 
+  /**
+   * Town buildings & switchboard jack blueprint.
+   * Each entry carries id, name, inline SVG icon, and initial unlocked status.
+   */
+  const BUILDINGS = [
+    {
+      id: "home",
+      name: "Home",
+      unlocked: true,
+      icon: `
+        <svg viewBox="0 0 64 60" width="60" height="56" aria-hidden="true">
+          <rect x="42" y="10" width="7" height="14" rx="1.5" fill="#B55D4C"/>
+          <polygon points="8,28 32,9 56,28" fill="#E06A53" stroke="#7A3428" stroke-width="1.5" stroke-linejoin="round"/>
+          <rect x="13" y="28" width="38" height="26" rx="2.5" fill="#FBE8C6" stroke="#7A3428" stroke-width="1.5"/>
+          <rect x="18" y="34" width="9" height="9" rx="1.5" fill="#FFD166" stroke="#7A3428" stroke-width="1.2"/>
+          <rect x="37" y="34" width="9" height="9" rx="1.5" fill="#FFD166" stroke="#7A3428" stroke-width="1.2"/>
+          <rect x="28" y="39" width="8" height="15" rx="1.5" fill="#8C583A" stroke="#5A3722" stroke-width="1.2"/>
+          <circle cx="34" cy="47" r="1" fill="#F2B84B"/>
+        </svg>
+      `
+    },
+    {
+      id: "hospital",
+      name: "Hospital",
+      unlocked: true,
+      icon: `
+        <svg viewBox="0 0 64 60" width="60" height="56" aria-hidden="true">
+          <rect x="12" y="13" width="40" height="6" rx="2" fill="#2A8C8D" stroke="#1E5D5E" stroke-width="1.4"/>
+          <rect x="10" y="19" width="44" height="35" rx="2.5" fill="#FFFDF8" stroke="#1E5D5E" stroke-width="1.5"/>
+          <rect x="29.5" y="21.5" width="5" height="11" rx="1" fill="#E05A47"/>
+          <rect x="26.5" y="24.5" width="11" height="5" rx="1" fill="#E05A47"/>
+          <rect x="15" y="24" width="7" height="8" rx="1.2" fill="#BCE3E0" stroke="#1E5D5E" stroke-width="1.1"/>
+          <rect x="42" y="24" width="7" height="8" rx="1.2" fill="#BCE3E0" stroke="#1E5D5E" stroke-width="1.1"/>
+          <rect x="15" y="37" width="7" height="8" rx="1.2" fill="#FFE08A" stroke="#1E5D5E" stroke-width="1.1"/>
+          <rect x="42" y="37" width="7" height="8" rx="1.2" fill="#FFE08A" stroke="#1E5D5E" stroke-width="1.1"/>
+          <rect x="27" y="39" width="10" height="15" rx="1.5" fill="#2A8C8D" stroke="#1E5D5E" stroke-width="1.2"/>
+        </svg>
+      `
+    },
+    {
+      id: "farm",
+      name: "Farm",
+      unlocked: true,
+      icon: `
+        <svg viewBox="0 0 64 60" width="60" height="56" aria-hidden="true">
+          <rect x="44" y="16" width="11" height="38" rx="2" fill="#E6DEC8" stroke="#6E4E37" stroke-width="1.4"/>
+          <path d="M44 18 C44 10 55 10 55 18 Z" fill="#A6B1B7" stroke="#6E4E37" stroke-width="1.4"/>
+          <polygon points="7,29 15,17 27,12 39,17 47,29" fill="#C94A38" stroke="#6B251B" stroke-width="1.5" stroke-linejoin="round"/>
+          <rect x="10" y="29" width="34" height="25" rx="2" fill="#D95B48" stroke="#6B251B" stroke-width="1.5"/>
+          <rect x="23" y="19" width="8" height="7" rx="1" fill="#FFD166" stroke="#6B251B" stroke-width="1.1"/>
+          <rect x="18" y="36" width="18" height="18" rx="1.2" fill="#F6E6C9" stroke="#6B251B" stroke-width="1.2"/>
+          <line x1="18" y1="36" x2="36" y2="54" stroke="#B67B4B" stroke-width="1.2"/>
+          <line x1="36" y1="36" x2="18" y2="54" stroke="#B67B4B" stroke-width="1.2"/>
+        </svg>
+      `
+    },
+    {
+      id: "school",
+      name: "School",
+      unlocked: false,
+      icon: `
+        <svg viewBox="0 0 64 60" width="60" height="56" aria-hidden="true">
+          <rect x="25" y="8" width="14" height="14" rx="1.5" fill="#E8B84B" stroke="#6B5228" stroke-width="1.4"/>
+          <polygon points="23,10 32,2 41,10" fill="#8C6239" stroke="#6B5228" stroke-width="1.3"/>
+          <circle cx="32" cy="15" r="3" fill="#FFF3D1" stroke="#6B5228" stroke-width="1.1"/>
+          <polygon points="8,26 32,16 56,26" fill="#B67248" stroke="#6B442D" stroke-width="1.4"/>
+          <rect x="11" y="26" width="42" height="28" rx="2" fill="#F2D078" stroke="#6B5228" stroke-width="1.4"/>
+          <rect x="15" y="33" width="7" height="9" rx="1" fill="#D5CFC3" stroke="#6B5228" stroke-width="1.1"/>
+          <rect x="42" y="33" width="7" height="9" rx="1" fill="#D5CFC3" stroke="#6B5228" stroke-width="1.1"/>
+          <rect x="27" y="38" width="10" height="16" rx="1.2" fill="#8C6239" stroke="#5C3F23" stroke-width="1.2"/>
+        </svg>
+      `
+    },
+    {
+      id: "railway",
+      name: "Railway Station",
+      unlocked: false,
+      icon: `
+        <svg viewBox="0 0 64 60" width="60" height="56" aria-hidden="true">
+          <circle cx="32" cy="14" r="6" fill="#FDF6E7" stroke="#4D5C66" stroke-width="1.4"/>
+          <path d="M32 11v3l2 1.5" stroke="#4D5C66" stroke-width="1.3" stroke-linecap="round"/>
+          <polygon points="6,27 32,18 58,27" fill="#5E7B88" stroke="#3B4E57" stroke-width="1.4"/>
+          <rect x="11" y="27" width="42" height="25" rx="2" fill="#DCE4E8" stroke="#3B4E57" stroke-width="1.4"/>
+          <path d="M16 52V37a4 4 0 0 1 8 0v15" fill="#8EA2AC" stroke="#3B4E57" stroke-width="1.2"/>
+          <path d="M28 52V37a4 4 0 0 1 8 0v15" fill="#8EA2AC" stroke="#3B4E57" stroke-width="1.2"/>
+          <path d="M40 52V37a4 4 0 0 1 8 0v15" fill="#8EA2AC" stroke="#3B4E57" stroke-width="1.2"/>
+          <rect x="6" y="52" width="52" height="3.5" rx="1.5" fill="#6F655A"/>
+        </svg>
+      `
+    }
+  ];
+
+  /**
+   * Caller entries catalog (18 entries covering town requests & urgencies).
+   * Callers for unlocked buildings are shown in the waiting queue in M4.
+   */
+  const CALLERS = [
+    { id: "caller-1", text: "The irrigation pump stopped!", destination: "farm", urgency: "normal" },
+    { id: "caller-2", text: "Someone needs medical help!", destination: "hospital", urgency: "urgent" },
+    { id: "caller-3", text: "The family phone is disconnected!", destination: "home", urgency: "normal" },
+    { id: "caller-4", text: "My cow won't stand up!", destination: "farm", urgency: "normal" },
+    { id: "caller-5", text: "Grandpa fell down the porch steps!", destination: "hospital", urgency: "urgent" },
+    { id: "caller-6", text: "Tell Mom I'll be home late for supper.", destination: "home", urgency: "normal" },
+    { id: "caller-7", text: "The tractor wheel came off by the creek!", destination: "farm", urgency: "normal" },
+    { id: "caller-8", text: "We're running low on bandages at the clinic!", destination: "hospital", urgency: "normal" },
+    { id: "caller-9", text: "Can you check if the porch light is still on?", destination: "home", urgency: "normal" },
+    { id: "caller-10", text: "A barn storm shutter blew loose!", destination: "farm", urgency: "urgent" },
+    { id: "caller-11", text: "The ambulance needs directions to Oak Lane!", destination: "hospital", urgency: "urgent" },
+    { id: "caller-12", text: "Our kitchen pipe started leaking!", destination: "home", urgency: "urgent" },
+    { id: "caller-13", text: "Fresh milk crates are ready for pickup.", destination: "farm", urgency: "normal" },
+    { id: "caller-14", text: "Dr. Patel asked for the evening lab results.", destination: "hospital", urgency: "normal" },
+    { id: "caller-15", text: "Put me through to Aunt Clara's parlor!", destination: "home", urgency: "normal" },
+    { id: "caller-16", text: "The hayloft needs an extra delivery before rain.", destination: "farm", urgency: "normal" },
+    { id: "caller-17", text: "Child has a sudden high fever!", destination: "hospital", urgency: "urgent" },
+    { id: "caller-18", text: "Check if the front gate was locked tonight!", destination: "home", urgency: "normal" }
+  ];
+
+  const LOCK_ICON_SVG = `
+    <svg viewBox="0 0 16 16" width="10" height="10" fill="none" aria-hidden="true">
+      <rect x="3" y="7" width="10" height="7" rx="1.5" fill="#5E5245"/>
+      <path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="#5E5245" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+  `;
+
+  const JACK_LOCK_ICON_SVG = `
+    <svg viewBox="0 0 14 14" width="10" height="10" fill="none" aria-hidden="true">
+      <rect x="2.5" y="6" width="9" height="6" rx="1.2" fill="#4B3A2C"/>
+      <path d="M4.5 6V4.5a2.5 2.5 0 0 1 5 0V6" stroke="#4B3A2C" stroke-width="1.4" stroke-linecap="round"/>
+    </svg>
+  `;
+
+  /**
+   * Central game state for the current session.
+   */
   const state = {
     shift: 1,
     coins: 0,
     combo: 0,
-    availableCables: 3,
+    totalCables: CONFIG.startingCables,
+    availableCables: CONFIG.startingCables,
+    buildings: BUILDINGS.map((building) => ({ ...building })),
+    waitingCallers: CALLERS.map((caller) => ({ ...caller })),
+    activeCalls: [],
     selectedCallerId: null,
-    isProcessingFeedback: false,
+    lastConnectedId: null,
     lastTapTarget: null,
     lastTapTime: 0
   };
@@ -42,11 +191,269 @@
       shiftTime: document.getElementById("hud-shift-time"),
       townBuildings: document.getElementById("town-buildings"),
       callerList: document.querySelector(".caller-list"),
+      waitingCount: document.getElementById("waiting-count"),
+      activeCallsList: document.getElementById("active-calls-list"),
+      activeCount: document.getElementById("active-count"),
       emptyLinesBox: document.querySelector(".empty-lines-box"),
       jackBank: document.querySelector(".jack-bank"),
+      cableIndicators: document.querySelector(".cable-indicators"),
+      cableCount: document.getElementById("cable-count"),
       feedbackBanner: document.getElementById("feedback-banner"),
       feedbackText: document.getElementById("feedback-text")
     };
+  }
+
+  function getBuildingById(buildingId) {
+    return state.buildings.find((b) => b.id === buildingId) || null;
+  }
+
+  /**
+   * Renders all town building cards from state.buildings.
+   */
+  function renderTownBuildings(ui) {
+    if (!ui.townBuildings) return;
+
+    ui.townBuildings.innerHTML = state.buildings
+      .map((building) => {
+        const stateClass = building.unlocked ? "is-unlocked" : "is-locked";
+        const dotClass = building.unlocked ? "is-ready" : "is-locked";
+        const dotTitle = building.unlocked ? "Telephone jack active" : "Telephone jack locked";
+        const dotLabel = `${building.name} jack ${building.unlocked ? "active" : "locked"}`;
+        const disabledAttr = building.unlocked ? "" : ' aria-disabled="true"';
+        const lockBadge = building.unlocked
+          ? ""
+          : `<span class="lock-badge" aria-label="Locked">${LOCK_ICON_SVG}</span>`;
+
+        return `
+          <article class="building-card ${stateClass}" data-building="${building.id}" data-building-name="${building.name}"${disabledAttr}>
+            ${lockBadge}
+            <div class="building-art">${building.icon}</div>
+            <div class="building-meta">
+              <span class="building-name">${building.name}</span>
+              <span class="building-jack-dot ${dotClass}" title="${dotTitle}" aria-label="${dotLabel}"></span>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+  }
+
+  /**
+   * Renders one switchboard jack per building from state.buildings.
+   */
+  function renderSwitchboardJacks(ui) {
+    if (!ui.jackBank) return;
+
+    ui.jackBank.innerHTML = state.buildings
+      .map((building) => {
+        const slotClass = building.unlocked ? "is-available" : "is-locked";
+        const lampClass = building.unlocked ? "is-ready" : "is-locked";
+        const disabledAttr = building.unlocked ? "" : ' aria-disabled="true"';
+        const ariaLabel = building.unlocked
+          ? `Connect to ${building.name} jack`
+          : `${building.name} jack locked`;
+        const jackCenter = building.unlocked
+          ? '<span class="jack-hole"></span>'
+          : `<span class="jack-cap">${JACK_LOCK_ICON_SVG}</span>`;
+
+        return `
+          <button type="button" class="jack-slot ${slotClass}" data-jack="${building.id}" data-building-name="${building.name}"${disabledAttr} aria-label="${ariaLabel}">
+            <span class="signal-lamp ${lampClass}" aria-hidden="true"></span>
+            <span class="brass-jack" aria-hidden="true">
+              <span class="jack-ring">${jackCenter}</span>
+            </span>
+            <span class="jack-label">${building.name}</span>
+          </button>
+        `;
+      })
+      .join("");
+  }
+
+  /**
+   * Renders the starting cable indicators and cable count from state.
+   */
+  function renderCablePool(ui) {
+    if (ui.cableIndicators) {
+      const plugs = [];
+      for (let i = 1; i <= state.totalCables; i += 1) {
+        const isAvailable = i <= state.availableCables;
+        plugs.push(`
+          <div class="cable-plug ${isAvailable ? "is-idle" : "is-busy"}" title="Cable ${i} ${isAvailable ? "ready" : "in use"}">
+            <span class="plug-tip"></span>
+            <span class="plug-barrel"></span>
+            <span class="plug-cord"></span>
+          </div>
+        `);
+      }
+      ui.cableIndicators.innerHTML = plugs.join("");
+    }
+
+    if (ui.cableCount) {
+      ui.cableCount.textContent = `${state.availableCables}/${state.totalCables}`;
+    }
+  }
+
+  /**
+   * Reusable generator that creates a caller card DOM element from caller data.
+   * @param {{ id: string, text: string, destination: string, urgency: "normal"|"urgent" }} caller
+   * @param {boolean} isSelected
+   * @returns {HTMLButtonElement}
+   */
+  function createCallerCard(caller, isSelected = false) {
+    const isUrgent = caller.urgency === "urgent";
+    const building = getBuildingById(caller.destination);
+    const destinationName = building ? building.name : caller.destination;
+
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = `caller-card ${isUrgent ? "is-urgent" : "is-normal"}${isSelected ? " is-selected" : ""}`;
+    card.dataset.callerId = caller.id;
+    card.dataset.destination = caller.destination;
+    card.setAttribute("aria-pressed", isSelected ? "true" : "false");
+
+    const topRow = document.createElement("span");
+    topRow.className = "caller-top";
+
+    const urgencyTag = document.createElement("span");
+    urgencyTag.className = `urgency-tag ${isUrgent ? "tag-urgent" : "tag-normal"}`;
+    if (isUrgent) {
+      const pulse = document.createElement("span");
+      pulse.className = "urgent-pulse";
+      pulse.setAttribute("aria-hidden", "true");
+      urgencyTag.appendChild(pulse);
+      urgencyTag.appendChild(document.createTextNode("URGENT"));
+    } else {
+      urgencyTag.textContent = "NORMAL";
+    }
+
+    const destLabel = document.createElement("span");
+    destLabel.className = "caller-dest";
+    destLabel.appendChild(document.createTextNode("Destination: "));
+    const destStrong = document.createElement("strong");
+    destStrong.textContent = destinationName;
+    destLabel.appendChild(destStrong);
+    destLabel.appendChild(document.createTextNode("."));
+
+    topRow.appendChild(urgencyTag);
+    topRow.appendChild(destLabel);
+
+    const quote = document.createElement("span");
+    quote.className = "caller-quote";
+    quote.textContent = `"${caller.text}"`;
+
+    const patienceWrap = document.createElement("span");
+    patienceWrap.className = "patience-wrap";
+    patienceWrap.setAttribute("aria-label", isUrgent ? "Urgent patience bar placeholder" : "Patience bar placeholder");
+
+    const patienceLabel = document.createElement("span");
+    patienceLabel.className = "patience-label";
+    patienceLabel.textContent = "Patience";
+
+    const patienceTrack = document.createElement("span");
+    patienceTrack.className = "patience-track";
+
+    const patienceFill = document.createElement("span");
+    patienceFill.className = `patience-fill ${isUrgent ? "fill-urgent" : "fill-normal"}`;
+    patienceFill.style.width = isUrgent ? "48%" : "80%";
+
+    patienceTrack.appendChild(patienceFill);
+    patienceWrap.appendChild(patienceLabel);
+    patienceWrap.appendChild(patienceTrack);
+
+    card.appendChild(topRow);
+    card.appendChild(quote);
+    card.appendChild(patienceWrap);
+
+    return card;
+  }
+
+  /**
+   * Renders waiting caller cards and updates the waiting caller counter.
+   */
+  function renderWaitingCallers(ui) {
+    if (!ui.callerList) return;
+
+    ui.callerList.innerHTML = "";
+    if (state.waitingCallers.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "empty-message";
+      empty.textContent = "All waiting callers are connected!";
+      ui.callerList.appendChild(empty);
+    } else {
+      const fragment = document.createDocumentFragment();
+      state.waitingCallers.forEach((caller) => {
+        fragment.appendChild(createCallerCard(caller, caller.id === state.selectedCallerId));
+      });
+      ui.callerList.appendChild(fragment);
+    }
+
+    if (ui.waitingCount) {
+      ui.waitingCount.textContent = `${state.waitingCallers.length} RINGING`;
+    }
+  }
+
+  /**
+   * Renders connected calls in the active-call area until unplugged.
+   */
+  function renderActiveCalls(ui) {
+    if (!ui.activeCallsList) return;
+
+    ui.activeCallsList.innerHTML = "";
+    const hasActiveCalls = state.activeCalls.length > 0;
+
+    if (ui.emptyLinesBox) {
+      ui.emptyLinesBox.hidden = hasActiveCalls;
+    }
+
+    if (hasActiveCalls) {
+      const fragment = document.createDocumentFragment();
+      state.activeCalls.forEach((call) => {
+        const card = document.createElement("article");
+        const isJustConnected = call.id === state.lastConnectedId;
+        card.className = `active-call-card${isJustConnected ? " is-just-connected" : ""}`;
+        card.dataset.activeCallerId = call.id;
+
+        const top = document.createElement("div");
+        top.className = "active-call-top";
+
+        const badge = document.createElement("span");
+        badge.className = "active-line-badge";
+        const dot = document.createElement("span");
+        dot.className = "active-line-dot";
+        dot.setAttribute("aria-hidden", "true");
+        badge.appendChild(dot);
+        badge.appendChild(document.createTextNode("CONNECTED"));
+
+        const dest = document.createElement("span");
+        dest.className = "active-call-dest";
+        dest.appendChild(document.createTextNode("Line: "));
+        const destStrong = document.createElement("strong");
+        destStrong.textContent = call.buildingName;
+        dest.appendChild(destStrong);
+
+        top.appendChild(badge);
+        top.appendChild(dest);
+
+        const quote = document.createElement("p");
+        quote.className = "active-call-quote";
+        quote.textContent = `"${call.text}"`;
+
+        card.appendChild(top);
+        card.appendChild(quote);
+        fragment.appendChild(card);
+      });
+      ui.activeCallsList.appendChild(fragment);
+    }
+
+    if (ui.activeCount) {
+      ui.activeCount.textContent = `${state.activeCalls.length} ACTIVE`;
+    }
+  }
+
+  function syncComboHUD(ui) {
+    if (ui.combo) {
+      ui.combo.textContent = `x${state.combo}`;
+    }
   }
 
   /**
@@ -56,7 +463,7 @@
     const now = Date.now();
     const isSameQuickTap =
       state.lastTapTarget === targetEl &&
-      now - state.lastTapTime < GAME_CONFIG.tapDebounceMs;
+      now - state.lastTapTime < CONFIG.tapDebounceMs;
 
     state.lastTapTarget = targetEl;
     state.lastTapTime = now;
@@ -65,8 +472,9 @@
 
   /**
    * Updates the feedback banner message and visual tone.
+   * @param {Object} ui
    * @param {string} message
-   * @param {"neutral"|"prompt"|"success"|"error"|"locked"} tone
+   * @param {"neutral"|"prompt"|"success"|"error"} tone
    */
   function setFeedback(ui, message, tone = "neutral") {
     if (!ui.feedbackBanner || !ui.feedbackText) return;
@@ -97,10 +505,6 @@
     activeTimers.set(key, timerId);
   }
 
-  function getBuildingById(buildingId) {
-    return GAME_CONFIG.buildings.find((b) => b.id === buildingId) || null;
-  }
-
   function getCallerCardById(ui, callerId) {
     if (!ui.callerList || !callerId) return null;
     return ui.callerList.querySelector(`.caller-card[data-caller-id="${callerId}"]`);
@@ -116,7 +520,7 @@
   }
 
   function handleCallerTap(ui, cardEl) {
-    if (state.isProcessingFeedback || isDuplicateTap(cardEl)) return;
+    if (isDuplicateTap(cardEl)) return;
 
     const callerId = cardEl.dataset.callerId;
     if (!callerId) return;
@@ -135,48 +539,58 @@
     setFeedback(ui, "Caller selected — now tap a building jack on the switchboard.", "prompt");
   }
 
-  function handleLockedFeedback(ui, buildingName, targetEl) {
-    setFeedback(ui, `${buildingName} is locked for this shift.`, "locked");
-    flashElementClass(targetEl, "is-wrong", 400);
-  }
-
   function handleJackTap(ui, jackEl) {
-    if (state.isProcessingFeedback || isDuplicateTap(jackEl)) return;
+    if (isDuplicateTap(jackEl)) return;
+
+    // Requirement 5: Tapping a jack without a selected caller must do nothing.
+    if (!state.selectedCallerId) return;
 
     const jackId = jackEl.dataset.jack;
     const building = getBuildingById(jackId);
+
+    // Requirement 6: Tapping a locked jack must do nothing.
+    if (jackEl.classList.contains("is-locked") || (building && !building.unlocked)) {
+      return;
+    }
+
+    const selectedCallerIndex = state.waitingCallers.findIndex(
+      (caller) => caller.id === state.selectedCallerId
+    );
+    if (selectedCallerIndex === -1) {
+      clearCallerSelection(ui);
+      return;
+    }
+
+    const selectedCaller = state.waitingCallers[selectedCallerIndex];
+    const selectedCard = getCallerCardById(ui, selectedCaller.id);
     const buildingName = (building && building.name) || jackEl.dataset.buildingName || "Building";
 
-    if (jackEl.classList.contains("is-locked") || (building && !building.unlocked)) {
-      handleLockedFeedback(ui, buildingName, jackEl);
-      return;
-    }
+    // Requirement 7: Compare selected caller's destination with tapped jack.
+    if (jackId === selectedCaller.destination) {
+      // Requirement 8: Remove from waiting callers, move to active calls, green flash.
+      state.waitingCallers.splice(selectedCallerIndex, 1);
+      state.activeCalls.unshift({
+        ...selectedCaller,
+        buildingId: jackId,
+        buildingName
+      });
+      state.lastConnectedId = selectedCaller.id;
+      state.selectedCallerId = null;
 
-    const selectedCard = getCallerCardById(ui, state.selectedCallerId);
-    if (!selectedCard) {
-      setFeedback(ui, "Select a waiting caller first, then tap a jack.", "prompt");
-      return;
-    }
+      renderWaitingCallers(ui);
+      renderActiveCalls(ui);
 
-    const expectedDestination = selectedCard.dataset.destination;
-    if (jackId === expectedDestination) {
       const buildingCard = ui.townBuildings
         ? ui.townBuildings.querySelector(`.building-card[data-building="${jackId}"]`)
         : null;
-
-      state.isProcessingFeedback = true;
-      clearCallerSelection(ui);
-
-      flashElementClass(selectedCard, "is-correct", GAME_CONFIG.feedbackDurationMs);
-      flashElementClass(jackEl, "is-correct", GAME_CONFIG.feedbackDurationMs);
-      flashElementClass(buildingCard, "is-correct", GAME_CONFIG.feedbackDurationMs);
+      flashElementClass(jackEl, "is-correct", CONFIG.feedbackDurationMs);
+      flashElementClass(buildingCard, "is-correct", CONFIG.feedbackDurationMs);
       setFeedback(ui, `Connection successful! Connected to ${buildingName}.`, "success");
-
-      setTimeout(() => {
-        state.isProcessingFeedback = false;
-      }, GAME_CONFIG.feedbackDurationMs);
     } else {
-      flashElementClass(jackEl, "is-wrong", 450);
+      // Requirement 9: Shake the caller card, keep it in waiting list, reset combo.
+      state.combo = 0;
+      syncComboHUD(ui);
+      flashElementClass(selectedCard, "is-wrong", 450);
       setFeedback(ui, "Wrong destination! Try again.", "error");
     }
   }
@@ -197,25 +611,25 @@
         handleJackTap(ui, jackEl);
       });
     }
-
-    if (ui.townBuildings) {
-      ui.townBuildings.addEventListener("click", (event) => {
-        const lockedBuilding = event.target.closest(".building-card.is-locked");
-        if (!lockedBuilding || isDuplicateTap(lockedBuilding)) return;
-
-        const building = getBuildingById(lockedBuilding.dataset.building);
-        const buildingName = (building && building.name) || lockedBuilding.dataset.buildingName || "This building";
-        handleLockedFeedback(ui, buildingName, lockedBuilding);
-      });
-    }
   }
 
   function initGame() {
+    console.log("Game loaded");
     const ui = getUIElements();
+
+    renderTownBuildings(ui);
+    renderSwitchboardJacks(ui);
+    renderCablePool(ui);
+    renderWaitingCallers(ui);
+    renderActiveCalls(ui);
+    syncComboHUD(ui);
     bindEvents(ui);
 
     window.DialATown = {
-      config: GAME_CONFIG,
+      config: CONFIG,
+      buildings: BUILDINGS,
+      callers: CALLERS,
+      createCallerCard,
       state,
       ui
     };
