@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DIAL-A-TOWN — Milestone 1 Stylesheet
+   DIAL-A-TOWN — Milestone 2 Stylesheet
    Warm vintage telephone exchange meets colourful casual town game.
    ========================================================================== */
 
@@ -7,34 +7,57 @@
    1. Design Tokens & Reset
    -------------------------------------------------------------------------- */
 :root {
-  /* Core Palette */
-  --bg-backdrop: #EDE0C8;
-  --bg-cream: #FAF3E3;
-  --bg-card: #FFFDF7;
-  --bg-muted: #F1E7D3;
+  /* Core Palette: Warm Cream, Mustard, Teal, Coral & Warm Brown */
+  --warm-cream-backdrop: #EDE0C8;
+  --warm-cream: #FAF3E3;
+  --warm-cream-card: #FFFDF7;
+  --warm-cream-muted: #F1E7D3;
+  --warm-cream-soft: #F7ECD5;
+  --warm-cream-tint: #F6E6C9;
+  --warm-cream-light: #FCEFD7;
 
-  /* Accents */
   --mustard: #E5A93B;
   --mustard-soft: #FDF0CD;
   --mustard-deep: #B87E1B;
+
   --teal: #2A7F82;
   --teal-soft: #E1F2F1;
+  --teal-dark: #1A5759;
+
   --coral: #E05A47;
   --coral-soft: #FDE8E4;
+  --coral-dark: #8F2B1D;
+  --coral-border: #F0C2BA;
+
+  --warm-brown-light: #8C5835;
+  --warm-brown: #6E4124;
+  --warm-brown-dark: #4B2B17;
+  --warm-brown-ink: #2F241B;
+  --warm-brown-secondary: #6C5A49;
+  --warm-brown-muted: #938270;
+  --warm-brown-border: #E2D4BA;
+  --warm-brown-locked: #B9AA96;
+  --warm-brown-ash: #7D7165;
+
+  /* Semantic Aliases */
+  --bg-backdrop: var(--warm-cream-backdrop);
+  --bg-cream: var(--warm-cream);
+  --bg-card: var(--warm-cream-card);
+  --bg-muted: var(--warm-cream-muted);
 
   /* Wood & Brass (Switchboard) */
-  --wood-light: #8C5835;
-  --wood-mid: #6E4124;
-  --wood-dark: #4B2B17;
+  --wood-light: var(--warm-brown-light);
+  --wood-mid: var(--warm-brown);
+  --wood-dark: var(--warm-brown-dark);
   --brass-bright: #F4CC6A;
   --brass-mid: #D39B38;
   --brass-dark: #8C6018;
 
   /* Typography & Borders */
-  --ink-primary: #2F241B;
-  --ink-secondary: #6C5A49;
-  --ink-muted: #938270;
-  --border-warm: #E2D4BA;
+  --ink-primary: var(--warm-brown-ink);
+  --ink-secondary: var(--warm-brown-secondary);
+  --ink-muted: var(--warm-brown-muted);
+  --border-warm: var(--warm-brown-border);
 
   /* Layout & Shadows */
   --radius-lg: 18px;
@@ -44,7 +67,7 @@
   --shadow-card: 0 3px 10px rgba(68, 43, 21, 0.07);
   --shadow-wood: inset 0 2px 3px rgba(255, 224, 178, 0.25), 0 8px 18px rgba(45, 24, 10, 0.28);
 
-  --font-sans: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-sans: "Nunito", "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-display: "Georgia", "Palatino Linotype", serif;
 }
 
@@ -58,6 +81,7 @@ html,
 body {
   margin: 0;
   padding: 0;
+  overflow-x: hidden;
 }
 
 body {
@@ -88,13 +112,17 @@ body {
   display: flex;
   justify-content: center;
   align-items: flex-start;
+  width: 100%;
   min-height: 100vh;
   padding: 16px 10px 24px;
+  overflow-x: hidden;
 }
 
 .game-shell {
   width: 100%;
-  max-width: 420px;
+  min-width: 0;
+  max-width: 540px;
+  margin: 0 auto;
   background-color: var(--bg-cream);
   border: 2px solid var(--border-warm);
   border-radius: 24px;
@@ -103,6 +131,14 @@ body {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.exchange-column,
+.calls-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
 }
 
 /* --------------------------------------------------------------------------
@@ -119,7 +155,7 @@ body {
   align-items: center;
   gap: 10px;
   padding: 6px 8px;
-  background: linear-gradient(135deg, #FFFDF7 0%, #F7ECD5 100%);
+  background: linear-gradient(135deg, var(--warm-cream-card) 0%, var(--warm-cream-soft) 100%);
   border: 1.5px solid var(--border-warm);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
@@ -154,7 +190,7 @@ body {
 
 .status-bar {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 7px;
 }
 
@@ -163,6 +199,8 @@ body {
   align-items: center;
   justify-content: center;
   gap: 5px;
+  min-width: 0;
+  white-space: nowrap;
   padding: 6px 8px;
   background-color: var(--bg-card);
   border: 1.5px solid var(--border-warm);
@@ -230,13 +268,13 @@ body {
 
 .sun-glow {
   position: absolute;
-  top: 8px;
-  right: 18px;
-  width: 28px;
-  height: 28px;
+  top: 6px;
+  right: 34%;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   background: radial-gradient(circle, #FFE58F 0%, #F7C252 70%, rgba(247, 194, 82, 0) 100%);
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
 .cloud {
@@ -321,6 +359,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
+  min-width: 0;
   background: rgba(255, 253, 247, 0.72);
   border: 1.5px solid rgba(255, 255, 255, 0.85);
   border-radius: var(--radius-sm);
@@ -336,7 +375,7 @@ body {
 .building-card.is-locked {
   background: rgba(232, 224, 210, 0.75);
   border-style: dashed;
-  border-color: #B9AA96;
+  border-color: var(--warm-brown-locked);
   cursor: pointer;
 }
 
@@ -368,8 +407,8 @@ body {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background-color: #F6EFE2;
-  border: 1px solid #B9AA96;
+  background-color: var(--warm-cream-soft);
+  border: 1px solid var(--warm-brown-locked);
   display: grid;
   place-items: center;
   z-index: 3;
@@ -391,19 +430,21 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  flex-wrap: wrap;
+  gap: 2px 3px;
   width: 100%;
   margin-top: 2px;
   padding: 0 2px;
 }
 
 .building-name {
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   font-weight: 700;
   color: var(--ink-primary);
   text-align: center;
-  line-height: 1.1;
-  word-break: break-word;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 .building-card.is-locked .building-name {
@@ -425,7 +466,7 @@ body {
 
 .building-jack-dot.is-locked {
   background-color: #B4A899;
-  border-color: #7D7165;
+  border-color: var(--warm-brown-ash);
 }
 
 .town-road {
@@ -493,6 +534,7 @@ body {
 
 .caller-card {
   width: 100%;
+  min-height: 44px;
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -521,15 +563,15 @@ body {
 }
 
 .caller-card.is-urgent {
-  border-color: #F0C2BA;
+  border-color: var(--coral-border);
   border-left-color: var(--coral);
-  background: linear-gradient(90deg, #FFF5F3 0%, #FFFDF7 35%);
+  background: linear-gradient(90deg, #FFF5F3 0%, var(--warm-cream-card) 35%);
 }
 
 .caller-card.is-selected {
   border-color: var(--mustard);
   border-left-color: var(--mustard-deep);
-  background: linear-gradient(90deg, #FFF6DF 0%, #FFFDF7 55%);
+  background: linear-gradient(90deg, #FFF6DF 0%, var(--warm-cream-card) 55%);
   box-shadow: 0 0 0 3px rgba(229, 169, 59, 0.35), 0 6px 14px rgba(68, 43, 21, 0.12);
   transform: translateY(-1px);
 }
@@ -537,7 +579,7 @@ body {
 .caller-card.is-correct {
   border-color: var(--teal);
   border-left-color: var(--teal);
-  background: linear-gradient(90deg, #E3F6F4 0%, #FFFDF7 65%);
+  background: linear-gradient(90deg, #E3F6F4 0%, var(--warm-cream-card) 65%);
   box-shadow: 0 0 0 3px rgba(42, 127, 130, 0.35), 0 6px 14px rgba(42, 127, 130, 0.18);
 }
 
@@ -619,6 +661,7 @@ body {
 }
 
 .patience-fill {
+  display: block;
   height: 100%;
   border-radius: 999px;
 }
@@ -698,7 +741,7 @@ body {
 .feedback-banner.is-success {
   background-color: var(--teal-soft);
   border-color: var(--teal);
-  color: #1A5759;
+  color: var(--teal-dark);
 }
 
 .feedback-banner.is-success .feedback-dot {
@@ -708,7 +751,7 @@ body {
 .feedback-banner.is-error {
   background-color: var(--coral-soft);
   border-color: var(--coral);
-  color: #8F2B1D;
+  color: var(--coral-dark);
 }
 
 .feedback-banner.is-error .feedback-dot {
@@ -717,12 +760,12 @@ body {
 
 .feedback-banner.is-locked {
   background-color: #EFE8DB;
-  border-color: #B9AA96;
+  border-color: var(--warm-brown-locked);
   color: #5E5245;
 }
 
 .feedback-banner.is-locked .feedback-dot {
-  background-color: #7D7165;
+  background-color: var(--warm-brown-ash);
 }
 
 /* --------------------------------------------------------------------------
@@ -792,7 +835,7 @@ body {
   background-color: rgba(34, 18, 9, 0.35);
   border: 1px solid rgba(255, 219, 165, 0.14);
   border-radius: var(--radius-md);
-  padding: 10px 6px 8px;
+  padding: 10px 8px 8px;
 }
 
 .jack-slot {
@@ -800,6 +843,8 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 5px;
+  min-width: 0;
+  min-height: 44px;
   background: none;
   border: 0;
   padding: 2px 0;
@@ -922,9 +967,11 @@ body {
 .jack-label {
   font-size: 0.62rem;
   font-weight: 700;
-  color: #FCEFD7;
+  color: var(--warm-cream-light);
   text-align: center;
   line-height: 1.15;
+  overflow-wrap: break-word;
+  word-break: normal;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
 }
 
@@ -992,7 +1039,7 @@ body {
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.08em;
-  color: #F6E6C9;
+  color: var(--warm-cream-tint);
   background-color: rgba(28, 15, 7, 0.45);
   padding: 4px 12px;
   border-radius: 999px;
@@ -1082,6 +1129,27 @@ body {
   }
 }
 
+@media (max-width: 410px) {
+  .app-backdrop {
+    padding: 10px 8px 18px;
+  }
+
+  .game-shell {
+    padding: 11px;
+    border-radius: 20px;
+  }
+
+  .status-bar {
+    gap: 5px;
+  }
+
+  .status-pill {
+    font-size: 0.72rem;
+    padding: 5px 5px;
+    gap: 4px;
+  }
+}
+
 @media (max-width: 370px) {
   .app-backdrop {
     padding: 8px 6px 16px;
@@ -1106,5 +1174,172 @@ body {
   .brass-jack {
     width: 34px;
     height: 34px;
+  }
+}
+
+@media (max-width: 340px) {
+  .app-backdrop {
+    padding: 6px 4px 12px;
+  }
+
+  .game-shell {
+    padding: 8px;
+    border-radius: 16px;
+  }
+
+  .status-pill {
+    font-size: 0.65rem;
+    padding: 4px 2px;
+    gap: 2px;
+  }
+
+  .town-row {
+    gap: 3px;
+    padding: 0 5px 6px;
+  }
+
+  .building-meta {
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+
+  .building-name,
+  .jack-label {
+    font-size: 0.52rem;
+  }
+
+  .jack-bank {
+    gap: 3px;
+    padding: 8px 4px 7px;
+  }
+
+  .brass-jack {
+    width: 30px;
+    height: 30px;
+  }
+
+  .jack-ring {
+    width: 20px;
+    height: 20px;
+  }
+
+  .jack-hole {
+    width: 10px;
+    height: 10px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   11. Responsive Landscape Layout (>= 900px)
+   -------------------------------------------------------------------------- */
+@media (min-width: 900px) {
+  .app-backdrop {
+    padding: 20px 16px 28px;
+  }
+
+  .game-shell {
+    max-width: 1140px;
+    padding: 16px 18px;
+    border-radius: 26px;
+    display: grid;
+    grid-template-columns: minmax(0, 30fr) minmax(0, 38fr) minmax(0, 32fr);
+    grid-template-rows: auto auto auto;
+    gap: 14px 16px;
+    align-items: start;
+  }
+
+  .game-header {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .brand-plate {
+    flex: 1 1 auto;
+  }
+
+  .status-bar {
+    flex: 0 0 auto;
+    min-width: 310px;
+    gap: 8px;
+  }
+
+  .town-section {
+    grid-column: 1;
+    grid-row: 2;
+    min-width: 0;
+  }
+
+  .town-canvas {
+    padding-top: 22px;
+  }
+
+  .town-sky {
+    inset: 0 0 14px 0;
+  }
+
+  .town-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 0 10px 10px;
+  }
+
+  .town-row > .building-card:last-child {
+    grid-column: 1 / -1;
+    width: calc(50% - 4px);
+    justify-self: center;
+  }
+
+  .building-card {
+    padding: 7px 6px 6px;
+  }
+
+  .building-art {
+    height: 56px;
+  }
+
+  .building-name {
+    font-size: 0.74rem;
+  }
+
+  .exchange-column {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
+  }
+
+  .calls-column {
+    grid-column: 3;
+    grid-row: 2;
+    min-width: 0;
+  }
+
+  .game-footer {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 4px 0;
+    border-top: 1px solid var(--border-warm);
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1040px) {
+  .game-shell {
+    padding: 14px;
+    gap: 12px 12px;
+  }
+
+  .brass-jack {
+    width: 34px;
+    height: 34px;
+  }
+
+  .jack-label {
+    font-size: 0.58rem;
   }
 }
