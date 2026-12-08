@@ -557,7 +557,7 @@ body {
   -webkit-tap-highlight-color: transparent;
   background-color: var(--bg-card);
   border: 1.5px solid var(--border-warm);
-  border-left: 5px solid var(--teal);
+  border-left: 4px solid #76A7A8;
   border-radius: var(--radius-md);
   padding: 9px 11px;
   box-shadow: var(--shadow-card);
@@ -578,17 +578,29 @@ body {
 }
 
 .caller-card.is-urgent {
-  border-color: var(--coral-border);
-  border-left-color: var(--coral);
-  background: linear-gradient(90deg, #FFF5F3 0%, var(--warm-cream-card) 35%);
+  border: 2px solid #E26D62;
+  border-left: 6px solid #C92A2A;
+  background: linear-gradient(135deg, #FDE2DF 0%, #FFF1EF 62%, #FFF9F8 100%);
+  box-shadow: 0 4px 12px rgba(201, 42, 42, 0.12);
+}
+
+.caller-card.is-urgent:hover {
+  box-shadow: 0 6px 16px rgba(201, 42, 42, 0.18);
 }
 
 .caller-card.is-selected {
   border-color: var(--mustard);
   border-left-color: var(--mustard-deep);
   background: linear-gradient(90deg, #FFF6DF 0%, var(--warm-cream-card) 55%);
-  box-shadow: 0 0 0 3px rgba(229, 169, 59, 0.35), 0 6px 14px rgba(68, 43, 21, 0.12);
+  box-shadow: 0 0 0 3px rgba(229, 169, 59, 0.42), 0 6px 14px rgba(68, 43, 21, 0.12);
   transform: translateY(-1px);
+}
+
+.caller-card.is-urgent.is-selected {
+  border: 2px solid var(--mustard-deep);
+  border-left: 6px solid #C92A2A;
+  background: linear-gradient(135deg, #FBD5D0 0%, #FFF2DC 62%, #FFFDF7 100%);
+  box-shadow: 0 0 0 3.5px rgba(229, 169, 59, 0.55), 0 6px 15px rgba(201, 42, 42, 0.2);
 }
 
 .caller-card.is-correct {
@@ -627,21 +639,22 @@ body {
 }
 
 .tag-normal {
-  background-color: var(--teal-soft);
-  color: var(--teal);
+  background-color: #EDF2EE;
+  color: #466A6B;
+  border: 1px solid #D5E0DB;
 }
 
 .tag-urgent {
-  background-color: var(--coral-soft);
-  color: #B93A29;
+  background-color: #C92A2A;
+  color: #FFFFFF;
+  border: 1px solid #A51D1D;
+  box-shadow: 0 1px 4px rgba(201, 42, 42, 0.25);
+  animation: urgent-badge-pulse 1.8s ease-in-out infinite;
 }
 
-.urgent-pulse {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: var(--coral);
-  animation: pulse-urgent 1.8s ease-in-out infinite;
+.urgent-alert-icon {
+  flex-shrink: 0;
+  display: block;
 }
 
 .caller-dest {
@@ -677,24 +690,44 @@ body {
 
 .patience-track {
   flex: 1;
-  height: 6px;
+  height: 7px;
   background-color: #EDE3D0;
   border-radius: 999px;
   overflow: hidden;
+}
+
+.caller-card.is-urgent .patience-track {
+  background-color: #F4CCC7;
+  box-shadow: inset 0 0 0 1px rgba(201, 42, 42, 0.18);
 }
 
 .patience-fill {
   display: block;
   height: 100%;
   border-radius: 999px;
+  transition: width 100ms linear;
 }
 
 .fill-normal {
-  background: linear-gradient(90deg, #4BA3A6 0%, var(--teal) 100%);
+  background: linear-gradient(90deg, #5BA7A9 0%, var(--teal) 100%);
 }
 
 .fill-urgent {
-  background: linear-gradient(90deg, #F08A6C 0%, var(--coral) 100%);
+  background: linear-gradient(90deg, #F05252 0%, #C92A2A 100%);
+}
+
+.patience-seconds {
+  min-width: 24px;
+  text-align: right;
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-secondary);
+}
+
+.patience-seconds.is-urgent {
+  font-weight: 800;
+  color: #B42318;
 }
 
 /* --------------------------------------------------------------------------
@@ -1282,6 +1315,15 @@ body {
   50% {
     transform: scale(1.35);
     opacity: 0.65;
+  }
+}
+
+@keyframes urgent-badge-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(201, 42, 42, 0.42), 0 1px 4px rgba(201, 42, 42, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(201, 42, 42, 0), 0 1px 4px rgba(201, 42, 42, 0.25);
   }
 }
 

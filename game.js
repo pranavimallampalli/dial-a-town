@@ -1,7 +1,8 @@
 /* ==========================================================================
-   DIAL-A-TOWN — Milestone 5: Cable Occupancy & Disconnect
-   Preserves M1–M4 features and adds freeCables tracking, per-call cable
-   assignment, occupied-jack blocking, call completion blinking, and unplugging.
+   DIAL-A-TOWN — Milestone 6: Timers, Spawning and Urgency
+   Preserves M1–M5 features and adds a 100ms game loop, per-caller patience
+   countdowns, hang-up handling, random caller spawning (max 3 visible), and
+   urgent caller styling/shorter patience.
    ========================================================================== */
 
 (() => {
@@ -28,7 +29,9 @@
       threeStars: 0.9
     },
     startingCables: 3,
-    callPollIntervalMs: 200,
+    tickIntervalMs: 100,
+    maxWaitingCallers: 3,
+    spawnDelay: { min: 2200, max: 4800 },
     tapDebounceMs: 220,
     feedbackDurationMs: 750
   };
@@ -162,6 +165,14 @@
     </svg>
   `;
 
+  const URGENT_ALERT_ICON_SVG = `
+    <svg class="urgent-alert-icon" viewBox="0 0 16 16" width="12" height="12" fill="none" aria-hidden="true">
+      <path d="M8 1.75L14.5 13.25H1.5L8 1.75Z" fill="#FFF7D6" stroke="#FFF7D6" stroke-width="1" stroke-linejoin="round"/>
+      <rect x="7.25" y="5.5" width="1.5" height="4.2" rx="0.75" fill="#B42318"/>
+      <circle cx="8" cy="11.4" r="0.9" fill="#B42318"/>
+    </svg>
+  `;
+
   function createCablePool(count) {
     const cables = [];
     for (let i = 1; i <= count; i += 1) {
@@ -177,20 +188,25 @@
     shift: 1,
     coins: 0,
     combo: 0,
+    hangUps: 0,
     totalCables: CONFIG.startingCables,
     freeCables: CONFIG.startingCables,
     cables: createCablePool(CONFIG.startingCables),
     buildings: BUILDINGS.map((building) => ({ ...building })),
-    waitingCallers: CALLERS.map((caller) => ({ ...caller })),
+    waitingCallers: [],
     activeCalls: [],
     selectedCallerId: null,
     lastConnectedId: null,
+    nextCallerSeq: 0,
+    nextSpawnAt: 0,
+    lastTickTime: 0,
     lastTapTarget: null,
     lastTapTime: 0
   };
 
   const activeTimers = new Map();
-  let callMonitorTimer = null;
+  let gameLoopId = null;
+  let visibilityBound = false;
 
   function getUIElements() {
     return {
@@ -225,8 +241,70 @@
     return Math.round(seconds * 1000);
   }
 
+  function getRandomSpawnDelayMs() {
+    const { min, max } = CONFIG.spawnDelay;
+    return Math.round(min + Math.random() * (max - min));
+  }
+
   function syncFreeCablesCount() {
     state.freeCables = state.cables.filter((cable) => !cable.busy).length;
+  }
+
+  /**
+   * Builds a waiting caller instance with its own patience timer state.
+   */
+  function createWaitingCaller(template) {
+    state.nextCallerSeq += 1;
+    const maxPatience =
+      template.urgency === "urgent" ? CONFIG.urgentPatience : CONFIG.normalPatience;
+
+    return {
+      id: `caller-${state.nextCallerSeq}`,
+      templateId: template.id,
+      text: template.text,
+      destination: template.destination,
+      urgency: template.urgency,
+      maxPatience,
+      remainingPatience: maxPatience
+    };
+  }
+
+  /**
+   * Picks a caller template for an unlocked building, avoiding duplicate quotes on screen.
+   */
+  function pickRandomCallerTemplate() {
+    const unlockedTemplates = CALLERS.filter((template) => {
+      const building = getBuildingById(template.destination);
+      return Boolean(building && building.unlocked);
+    });
+
+    if (unlockedTemplates.length === 0) return null;
+
+    const activeTemplateIds = new Set([
+      ...state.waitingCallers.map((c) => c.templateId),
+      ...state.activeCalls.map((c) => c.templateId)
+    ]);
+
+    const freshPool = unlockedTemplates.filter((t) => !activeTemplateIds.has(t.id));
+    const pool = freshPool.length > 0 ? freshPool : unlockedTemplates;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  /**
+   * Spawns a caller into the visible waiting list if below the 3-card limit.
+   */
+  function spawnCaller(ui, specificTemplate = null) {
+    if (state.waitingCallers.length >= CONFIG.maxWaitingCallers) {
+      return null;
+    }
+
+    const template = specificTemplate || pickRandomCallerTemplate();
+    if (!template) return null;
+
+    const caller = createWaitingCaller(template);
+    state.waitingCallers.push(caller);
+    renderWaitingCallers(ui);
+    return caller;
   }
 
   /**
@@ -345,9 +423,22 @@
     }
   }
 
+  function getPatiencePercent(caller) {
+    if (!caller.maxPatience) return 0;
+    const raw = (caller.remainingPatience / caller.maxPatience) * 100;
+    return Math.max(0, Math.min(100, raw));
+  }
+
+  function getPatienceSecondsLabel(caller) {
+    const remaining = typeof caller.remainingPatience === "number"
+      ? caller.remainingPatience
+      : (caller.urgency === "urgent" ? CONFIG.urgentPatience : CONFIG.normalPatience);
+    return `${Math.max(0, Math.ceil(remaining))}s`;
+  }
+
   /**
    * Reusable generator that creates a caller card DOM element from caller data.
-   * @param {{ id: string, text: string, destination: string, urgency: "normal"|"urgent" }} caller
+   * @param {{ id: string, text: string, destination: string, urgency: "normal"|"urgent", maxPatience?: number, remainingPatience?: number }} caller
    * @param {boolean} isSelected
    * @returns {HTMLButtonElement}
    */
@@ -355,6 +446,10 @@
     const isUrgent = caller.urgency === "urgent";
     const building = getBuildingById(caller.destination);
     const destinationName = building ? building.name : caller.destination;
+    const patiencePct =
+      typeof caller.remainingPatience === "number" && typeof caller.maxPatience === "number"
+        ? getPatiencePercent(caller)
+        : 100;
 
     const card = document.createElement("button");
     card.type = "button";
@@ -369,11 +464,7 @@
     const urgencyTag = document.createElement("span");
     urgencyTag.className = `urgency-tag ${isUrgent ? "tag-urgent" : "tag-normal"}`;
     if (isUrgent) {
-      const pulse = document.createElement("span");
-      pulse.className = "urgent-pulse";
-      pulse.setAttribute("aria-hidden", "true");
-      urgencyTag.appendChild(pulse);
-      urgencyTag.appendChild(document.createTextNode("URGENT"));
+      urgencyTag.innerHTML = `${URGENT_ALERT_ICON_SVG}<span>URGENT</span>`;
     } else {
       urgencyTag.textContent = "NORMAL";
     }
@@ -395,7 +486,7 @@
 
     const patienceWrap = document.createElement("span");
     patienceWrap.className = "patience-wrap";
-    patienceWrap.setAttribute("aria-label", isUrgent ? "Urgent patience bar placeholder" : "Patience bar placeholder");
+    patienceWrap.setAttribute("aria-label", isUrgent ? "Urgent patience remaining" : "Patience remaining");
 
     const patienceLabel = document.createElement("span");
     patienceLabel.className = "patience-label";
@@ -406,11 +497,16 @@
 
     const patienceFill = document.createElement("span");
     patienceFill.className = `patience-fill ${isUrgent ? "fill-urgent" : "fill-normal"}`;
-    patienceFill.style.width = isUrgent ? "48%" : "80%";
+    patienceFill.style.width = `${patiencePct.toFixed(1)}%`;
+
+    const patienceSeconds = document.createElement("span");
+    patienceSeconds.className = `patience-seconds ${isUrgent ? "is-urgent" : "is-normal"}`;
+    patienceSeconds.textContent = getPatienceSecondsLabel(caller);
 
     patienceTrack.appendChild(patienceFill);
     patienceWrap.appendChild(patienceLabel);
     patienceWrap.appendChild(patienceTrack);
+    patienceWrap.appendChild(patienceSeconds);
 
     card.appendChild(topRow);
     card.appendChild(quote);
@@ -429,7 +525,7 @@
     if (state.waitingCallers.length === 0) {
       const empty = document.createElement("p");
       empty.className = "empty-message";
-      empty.textContent = "All waiting callers are connected!";
+      empty.textContent = "No callers waiting — lines are quiet.";
       ui.callerList.appendChild(empty);
     } else {
       const fragment = document.createDocumentFragment();
@@ -442,6 +538,26 @@
     if (ui.waitingCount) {
       ui.waitingCount.textContent = `${state.waitingCallers.length} RINGING`;
     }
+  }
+
+  /**
+   * Updates each patience bar width and countdown label in place so cards keep focus and animations.
+   */
+  function updatePatienceBars(ui) {
+    if (!ui.callerList) return;
+
+    state.waitingCallers.forEach((caller) => {
+      const cardEl = getCallerCardById(ui, caller.id);
+      if (!cardEl) return;
+      const fillEl = cardEl.querySelector(".patience-fill");
+      if (fillEl) {
+        fillEl.style.width = `${getPatiencePercent(caller).toFixed(1)}%`;
+      }
+      const secondsEl = cardEl.querySelector(".patience-seconds");
+      if (secondsEl) {
+        secondsEl.textContent = getPatienceSecondsLabel(caller);
+      }
+    });
   }
 
   /**
@@ -785,11 +901,94 @@
     }
   }
 
-  function startCallCompletionMonitor(ui) {
-    if (callMonitorTimer !== null) {
-      clearInterval(callMonitorTimer);
+  /**
+   * Decreases waiting caller patience, removes expired hang-ups, and spawns new callers.
+   */
+  function updateWaitingQueue(ui, now) {
+    const elapsedMs = Math.max(0, Math.min(now - state.lastTickTime, 500));
+    state.lastTickTime = now;
+    const elapsedSeconds = elapsedMs / 1000;
+
+    if (state.waitingCallers.length > 0 && elapsedSeconds > 0) {
+      const expiredCallers = [];
+      const survivingCallers = [];
+
+      state.waitingCallers.forEach((caller) => {
+        caller.remainingPatience = Math.max(0, caller.remainingPatience - elapsedSeconds);
+        if (caller.remainingPatience <= 0) {
+          expiredCallers.push(caller);
+        } else {
+          survivingCallers.push(caller);
+        }
+      });
+
+      if (expiredCallers.length > 0) {
+        state.waitingCallers = survivingCallers;
+        state.hangUps += expiredCallers.length;
+
+        if (expiredCallers.some((caller) => caller.id === state.selectedCallerId)) {
+          state.selectedCallerId = null;
+        }
+
+        renderWaitingCallers(ui);
+        const lastExpired = expiredCallers[expiredCallers.length - 1];
+        const building = getBuildingById(lastExpired.destination);
+        const destName = building ? building.name : lastExpired.destination;
+        setFeedback(
+          ui,
+          `Caller hung up! (${destName} call missed — hang-ups: ${state.hangUps})`,
+          "error"
+        );
+      } else {
+        updatePatienceBars(ui);
+      }
     }
-    callMonitorTimer = setInterval(() => checkCompletedCalls(ui), CONFIG.callPollIntervalMs);
+
+    if (state.waitingCallers.length >= CONFIG.maxWaitingCallers) {
+      state.nextSpawnAt = now + getRandomSpawnDelayMs();
+      return;
+    }
+
+    if (now >= state.nextSpawnAt) {
+      spawnCaller(ui);
+      state.nextSpawnAt = now + getRandomSpawnDelayMs();
+    }
+  }
+
+  /**
+   * Main 100ms game tick: updates waiting patience, spawns callers, and monitors active calls.
+   */
+  function gameTick(ui) {
+    const now = Date.now();
+    updateWaitingQueue(ui, now);
+    checkCompletedCalls(ui);
+  }
+
+  function startGameLoop(ui) {
+    if (gameLoopId !== null) {
+      clearInterval(gameLoopId);
+      gameLoopId = null;
+    }
+
+    state.lastTickTime = Date.now();
+    if (state.nextSpawnAt <= state.lastTickTime) {
+      state.nextSpawnAt = state.lastTickTime + getRandomSpawnDelayMs();
+    }
+
+    gameLoopId = setInterval(() => gameTick(ui), CONFIG.tickIntervalMs);
+
+    if (!visibilityBound) {
+      visibilityBound = true;
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) {
+          state.lastTickTime = Date.now();
+          if (state.waitingCallers.length < CONFIG.maxWaitingCallers && state.nextSpawnAt < state.lastTickTime) {
+            state.nextSpawnAt = state.lastTickTime + 500;
+          }
+          checkCompletedCalls(ui);
+        }
+      });
+    }
   }
 
   function bindEvents(ui) {
@@ -817,17 +1016,22 @@
     renderTownBuildings(ui);
     renderSwitchboardJacks(ui);
     renderCablePool(ui);
-    renderWaitingCallers(ui);
     renderActiveCalls(ui);
     syncComboHUD(ui);
+
+    // Seed two initial callers (one normal, one urgent) so both patience timers start visibly.
+    spawnCaller(ui, CALLERS[0]);
+    spawnCaller(ui, CALLERS[1]);
+
     bindEvents(ui);
-    startCallCompletionMonitor(ui);
+    startGameLoop(ui);
 
     window.DialATown = {
       config: CONFIG,
       buildings: BUILDINGS,
       callers: CALLERS,
       createCallerCard,
+      spawnCaller: (template) => spawnCaller(ui, template),
       checkCompletedCalls: () => checkCompletedCalls(ui),
       state,
       ui
