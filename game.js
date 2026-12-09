@@ -188,6 +188,7 @@
     shift: 1,
     coins: 0,
     combo: 0,
+    multiplier: 1,
     hangUps: 0,
     totalCables: CONFIG.startingCables,
     freeCables: CONFIG.startingCables,
@@ -211,7 +212,9 @@
   function getUIElements() {
     return {
       coins: document.getElementById("hud-coins"),
+      coinsPill: document.querySelector(".status-coins"),
       combo: document.getElementById("hud-combo"),
+      multiplier: document.getElementById("hud-multiplier"),
       shiftTime: document.getElementById("hud-shift-time"),
       townBuildings: document.getElementById("town-buildings"),
       callerList: document.querySelector(".caller-list"),
@@ -631,9 +634,38 @@
     }
   }
 
-  function syncComboHUD(ui) {
+  function getComboMultiplier(combo = state.combo) {
+    const sortedTiers = [...CONFIG.comboMultipliers].sort(
+      (a, b) => b.minCombo - a.minCombo
+    );
+    const matched = sortedTiers.find((tier) => combo >= tier.minCombo);
+    return matched ? matched.multiplier : 1;
+  }
+
+  function getBaseCoinReward(call) {
+    return call.urgency === "urgent" ? CONFIG.urgentCoins : CONFIG.normalCoins;
+  }
+
+  function syncHUD(ui) {
+    state.multiplier = getComboMultiplier(state.combo);
+
+    if (ui.coins) {
+      ui.coins.textContent = String(state.coins);
+    }
     if (ui.combo) {
       ui.combo.textContent = `x${state.combo}`;
+    }
+    if (ui.multiplier) {
+      const multText = `×${state.multiplier}`;
+      ui.multiplier.textContent = multText;
+      ui.multiplier.className = "combo-mult-badge";
+      if (state.multiplier >= 2) {
+        ui.multiplier.classList.add("is-x2");
+      } else if (state.multiplier > 1) {
+        ui.multiplier.classList.add("is-x15");
+      } else {
+        ui.multiplier.classList.add("is-x1");
+      }
     }
   }
 
@@ -721,9 +753,12 @@
   }
 
   /**
-   * Disconnects a completed call when its blinking jack is tapped and returns its cable.
+   * Disconnects a completed call when its blinking jack is tapped, awards coins & combo, and returns its cable.
    */
   function disconnectActiveCall(ui, activeCall, jackEl) {
+    if (!activeCall || activeCall.rewarded) return;
+    activeCall.rewarded = true;
+
     state.activeCalls = state.activeCalls.filter((call) => call.id !== activeCall.id);
 
     const assignedCable = state.cables.find((cable) => cable.id === activeCall.cableId);
@@ -737,6 +772,14 @@
       state.lastConnectedId = null;
     }
 
+    // Increase combo first, then calculate the multiplier for the newly reached combo.
+    state.combo += 1;
+    const multiplier = getComboMultiplier(state.combo);
+    const baseCoins = getBaseCoinReward(activeCall);
+    const earnedCoins = Math.round(baseCoins * multiplier);
+    state.coins += earnedCoins;
+
+    syncHUD(ui);
     renderTownBuildings(ui);
     renderSwitchboardJacks(ui);
     renderCablePool(ui);
@@ -746,10 +789,11 @@
       ? ui.jackBank.querySelector(`.jack-slot[data-jack="${activeCall.buildingId}"]`)
       : jackEl;
     flashElementClass(refreshedJack, "is-correct", 450);
+    flashElementClass(ui.coinsPill, "is-bumped", 340);
 
     setFeedback(
       ui,
-      `Unplugged ${activeCall.buildingName}! Cable #${activeCall.cableId} returned (${state.freeCables}/${state.totalCables} free).`,
+      `Unplugged ${activeCall.buildingName}! +${earnedCoins} coins (Combo x${state.combo}, ×${multiplier}) • ${state.freeCables}/${state.totalCables} free.`,
       "success"
     );
   }
@@ -839,13 +883,15 @@
       state.waitingCallers.splice(selectedCallerIndex, 1);
       state.activeCalls.unshift({
         ...selectedCaller,
+        urgency: selectedCaller.urgency,
         buildingId: jackId,
         buildingName,
         cableId: freeCable.id,
         startTime: now,
         endTime: now + durationMs,
         durationMs,
-        completed: false
+        completed: false,
+        rewarded: false
       });
       state.lastConnectedId = selectedCaller.id;
       state.selectedCallerId = null;
@@ -872,9 +918,9 @@
       );
     } else {
       state.combo = 0;
-      syncComboHUD(ui);
+      syncHUD(ui);
       flashElementClass(selectedCard, "is-wrong", 450);
-      setFeedback(ui, "Wrong destination! Try again.", "error");
+      setFeedback(ui, "Wrong destination! Combo reset — try again.", "error");
     }
   }
 
@@ -924,19 +970,23 @@
 
       if (expiredCallers.length > 0) {
         state.waitingCallers = survivingCallers;
-        state.hangUps += expiredCallers.length;
 
-        if (expiredCallers.some((caller) => caller.id === state.selectedCallerId)) {
-          state.selectedCallerId = null;
-        }
+        expiredCallers.forEach((expiredCaller) => {
+          state.hangUps += 1;
+          state.combo = 0;
+          if (expiredCaller.id === state.selectedCallerId) {
+            state.selectedCallerId = null;
+          }
+        });
 
+        syncHUD(ui);
         renderWaitingCallers(ui);
         const lastExpired = expiredCallers[expiredCallers.length - 1];
         const building = getBuildingById(lastExpired.destination);
         const destName = building ? building.name : lastExpired.destination;
         setFeedback(
           ui,
-          `Caller hung up! (${destName} call missed — hang-ups: ${state.hangUps})`,
+          `Caller hung up! Combo reset (${destName} missed — hang-ups: ${state.hangUps})`,
           "error"
         );
       } else {
@@ -1017,7 +1067,7 @@
     renderSwitchboardJacks(ui);
     renderCablePool(ui);
     renderActiveCalls(ui);
-    syncComboHUD(ui);
+    syncHUD(ui);
 
     // Seed two initial callers (one normal, one urgent) so both patience timers start visibly.
     spawnCaller(ui, CALLERS[0]);

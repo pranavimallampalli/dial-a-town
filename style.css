@@ -242,6 +242,36 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.combo-mult-badge {
+  font-size: 0.64rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  padding: 2px 5px;
+  border-radius: 999px;
+  border: 1px solid var(--border-warm);
+  background-color: var(--bg-muted);
+  color: var(--ink-secondary);
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.combo-mult-badge.is-x15 {
+  background-color: var(--teal-soft);
+  color: var(--teal-dark);
+  border-color: rgba(42, 127, 130, 0.45);
+}
+
+.combo-mult-badge.is-x2 {
+  background-color: var(--mustard-soft);
+  color: #8A5B08;
+  border-color: var(--mustard);
+  box-shadow: 0 0 0 1px rgba(229, 169, 59, 0.25);
+}
+
+.status-pill.is-bumped {
+  animation: coin-bump 320ms ease;
+}
+
 /* --------------------------------------------------------------------------
    4. Section 2: Town Illustration & Building Cards
    -------------------------------------------------------------------------- */
@@ -1327,6 +1357,15 @@ body {
   }
 }
 
+@keyframes coin-bump {
+  0%, 100% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.06);
+  }
+}
+
 @keyframes lamp-shimmer {
   0%, 100% {
     opacity: 1;
@@ -1452,9 +1491,14 @@ body {
   }
 
   .status-pill {
-    font-size: 0.65rem;
+    font-size: 0.61rem;
     padding: 4px 2px;
     gap: 2px;
+  }
+
+  .combo-mult-badge {
+    font-size: 0.56rem;
+    padding: 1.5px 4px;
   }
 
   .town-row {
