@@ -400,6 +400,72 @@ body {
 
 .building-card.is-unlocked {
   background: rgba(255, 253, 247, 0.88);
+  transition: background 240ms ease, border-color 240ms ease, box-shadow 240ms ease, transform 200ms ease;
+}
+
+.building-card .building-art,
+.building-card .building-window {
+  transition: filter 240ms ease, fill 240ms ease;
+}
+
+.building-card.is-unlocked.dark {
+  background: linear-gradient(180deg, rgba(235, 232, 224, 0.9) 0%, rgba(221, 217, 207, 0.94) 100%);
+  border-color: #C7BEB0;
+  box-shadow: inset 0 1px 4px rgba(56, 44, 28, 0.1), 0 2px 5px rgba(56, 44, 28, 0.08);
+}
+
+.building-card.is-unlocked.dark .building-art {
+  filter: saturate(0.66) brightness(0.9);
+}
+
+.building-card.is-unlocked.dark .building-window {
+  fill: #646F7D;
+}
+
+.building-card.is-unlocked.dim {
+  background: linear-gradient(180deg, rgba(255, 251, 240, 0.94) 0%, rgba(252, 243, 219, 0.95) 100%);
+  border-color: #DFC797;
+  box-shadow: 0 3px 7px rgba(154, 114, 48, 0.14);
+}
+
+.building-card.is-unlocked.dim .building-art {
+  filter: saturate(0.96) brightness(0.99);
+}
+
+.building-card.is-unlocked.dim .building-window {
+  fill: #F4CE6A;
+}
+
+.building-card.is-unlocked.lit {
+  background: linear-gradient(180deg, #FFFDF4 0%, #FFEFA8 100%);
+  border-color: #E3A534;
+  box-shadow: 0 0 0 1.5px rgba(242, 184, 75, 0.35), 0 4px 10px rgba(229, 169, 59, 0.28);
+}
+
+.building-card.is-unlocked.lit .building-art {
+  filter: saturate(1.08) brightness(1.03) drop-shadow(0 0 4px rgba(255, 212, 92, 0.55));
+}
+
+.building-card.is-unlocked.lit .building-window {
+  fill: #FFE36E;
+}
+
+.building-card.is-unlocked.glow {
+  background: linear-gradient(180deg, #FFFDF2 0%, #FFE082 100%);
+  border-color: #D98A16;
+  box-shadow: 0 0 0 2px rgba(255, 209, 102, 0.78), 0 0 12px rgba(242, 169, 34, 0.52);
+}
+
+.building-card.is-unlocked.glow .building-art {
+  filter: saturate(1.16) brightness(1.07) drop-shadow(0 0 6px rgba(255, 204, 77, 0.8));
+}
+
+.building-card.is-unlocked.glow .building-window {
+  fill: #FFF6B8;
+}
+
+.building-card.is-brightening {
+  animation: building-brighten 500ms ease;
 }
 
 .building-card.is-locked {
@@ -409,7 +475,8 @@ body {
   cursor: pointer;
 }
 
-.building-card.is-correct {
+.building-card.is-correct,
+.building-card.is-unlocked.is-correct {
   border-color: #2E9E5B;
   background: #E8F8EE;
   box-shadow: 0 0 0 3px rgba(46, 158, 91, 0.42), 0 6px 14px rgba(46, 158, 91, 0.24);
@@ -1363,6 +1430,15 @@ body {
   }
   45% {
     transform: scale(1.06);
+  }
+}
+
+@keyframes building-brighten {
+  0%, 100% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.04);
   }
 }
 

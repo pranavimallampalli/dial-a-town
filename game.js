@@ -29,6 +29,11 @@
       threeStars: 0.9
     },
     startingCables: 3,
+    lightLevels: {
+      min: 0,
+      max: 3
+    },
+    callsPerLightLevel: 2,
     tickIntervalMs: 100,
     maxWaitingCallers: 3,
     spawnDelay: { min: 2200, max: 4800 },
@@ -49,8 +54,8 @@
           <rect x="42" y="10" width="7" height="14" rx="1.5" fill="#B55D4C"/>
           <polygon points="8,28 32,9 56,28" fill="#E06A53" stroke="#7A3428" stroke-width="1.5" stroke-linejoin="round"/>
           <rect x="13" y="28" width="38" height="26" rx="2.5" fill="#FBE8C6" stroke="#7A3428" stroke-width="1.5"/>
-          <rect x="18" y="34" width="9" height="9" rx="1.5" fill="#FFD166" stroke="#7A3428" stroke-width="1.2"/>
-          <rect x="37" y="34" width="9" height="9" rx="1.5" fill="#FFD166" stroke="#7A3428" stroke-width="1.2"/>
+          <rect x="18" y="34" width="9" height="9" rx="1.5" class="building-window" fill="#FFD166" stroke="#7A3428" stroke-width="1.2"/>
+          <rect x="37" y="34" width="9" height="9" rx="1.5" class="building-window" fill="#FFD166" stroke="#7A3428" stroke-width="1.2"/>
           <rect x="28" y="39" width="8" height="15" rx="1.5" fill="#8C583A" stroke="#5A3722" stroke-width="1.2"/>
           <circle cx="34" cy="47" r="1" fill="#F2B84B"/>
         </svg>
@@ -66,10 +71,10 @@
           <rect x="10" y="19" width="44" height="35" rx="2.5" fill="#FFFDF8" stroke="#1E5D5E" stroke-width="1.5"/>
           <rect x="29.5" y="21.5" width="5" height="11" rx="1" fill="#E05A47"/>
           <rect x="26.5" y="24.5" width="11" height="5" rx="1" fill="#E05A47"/>
-          <rect x="15" y="24" width="7" height="8" rx="1.2" fill="#BCE3E0" stroke="#1E5D5E" stroke-width="1.1"/>
-          <rect x="42" y="24" width="7" height="8" rx="1.2" fill="#BCE3E0" stroke="#1E5D5E" stroke-width="1.1"/>
-          <rect x="15" y="37" width="7" height="8" rx="1.2" fill="#FFE08A" stroke="#1E5D5E" stroke-width="1.1"/>
-          <rect x="42" y="37" width="7" height="8" rx="1.2" fill="#FFE08A" stroke="#1E5D5E" stroke-width="1.1"/>
+          <rect x="15" y="24" width="7" height="8" rx="1.2" class="building-window" fill="#BCE3E0" stroke="#1E5D5E" stroke-width="1.1"/>
+          <rect x="42" y="24" width="7" height="8" rx="1.2" class="building-window" fill="#BCE3E0" stroke="#1E5D5E" stroke-width="1.1"/>
+          <rect x="15" y="37" width="7" height="8" rx="1.2" class="building-window" fill="#FFE08A" stroke="#1E5D5E" stroke-width="1.1"/>
+          <rect x="42" y="37" width="7" height="8" rx="1.2" class="building-window" fill="#FFE08A" stroke="#1E5D5E" stroke-width="1.1"/>
           <rect x="27" y="39" width="10" height="15" rx="1.5" fill="#2A8C8D" stroke="#1E5D5E" stroke-width="1.2"/>
         </svg>
       `
@@ -84,7 +89,7 @@
           <path d="M44 18 C44 10 55 10 55 18 Z" fill="#A6B1B7" stroke="#6E4E37" stroke-width="1.4"/>
           <polygon points="7,29 15,17 27,12 39,17 47,29" fill="#C94A38" stroke="#6B251B" stroke-width="1.5" stroke-linejoin="round"/>
           <rect x="10" y="29" width="34" height="25" rx="2" fill="#D95B48" stroke="#6B251B" stroke-width="1.5"/>
-          <rect x="23" y="19" width="8" height="7" rx="1" fill="#FFD166" stroke="#6B251B" stroke-width="1.1"/>
+          <rect x="23" y="19" width="8" height="7" rx="1" class="building-window" fill="#FFD166" stroke="#6B251B" stroke-width="1.1"/>
           <rect x="18" y="36" width="18" height="18" rx="1.2" fill="#F6E6C9" stroke="#6B251B" stroke-width="1.2"/>
           <line x1="18" y1="36" x2="36" y2="54" stroke="#B67B4B" stroke-width="1.2"/>
           <line x1="36" y1="36" x2="18" y2="54" stroke="#B67B4B" stroke-width="1.2"/>
@@ -102,8 +107,8 @@
           <circle cx="32" cy="15" r="3" fill="#FFF3D1" stroke="#6B5228" stroke-width="1.1"/>
           <polygon points="8,26 32,16 56,26" fill="#B67248" stroke="#6B442D" stroke-width="1.4"/>
           <rect x="11" y="26" width="42" height="28" rx="2" fill="#F2D078" stroke="#6B5228" stroke-width="1.4"/>
-          <rect x="15" y="33" width="7" height="9" rx="1" fill="#D5CFC3" stroke="#6B5228" stroke-width="1.1"/>
-          <rect x="42" y="33" width="7" height="9" rx="1" fill="#D5CFC3" stroke="#6B5228" stroke-width="1.1"/>
+          <rect x="15" y="33" width="7" height="9" rx="1" class="building-window" fill="#D5CFC3" stroke="#6B5228" stroke-width="1.1"/>
+          <rect x="42" y="33" width="7" height="9" rx="1" class="building-window" fill="#D5CFC3" stroke="#6B5228" stroke-width="1.1"/>
           <rect x="27" y="38" width="10" height="16" rx="1.2" fill="#8C6239" stroke="#5C3F23" stroke-width="1.2"/>
         </svg>
       `
@@ -118,9 +123,9 @@
           <path d="M32 11v3l2 1.5" stroke="#4D5C66" stroke-width="1.3" stroke-linecap="round"/>
           <polygon points="6,27 32,18 58,27" fill="#5E7B88" stroke="#3B4E57" stroke-width="1.4"/>
           <rect x="11" y="27" width="42" height="25" rx="2" fill="#DCE4E8" stroke="#3B4E57" stroke-width="1.4"/>
-          <path d="M16 52V37a4 4 0 0 1 8 0v15" fill="#8EA2AC" stroke="#3B4E57" stroke-width="1.2"/>
-          <path d="M28 52V37a4 4 0 0 1 8 0v15" fill="#8EA2AC" stroke="#3B4E57" stroke-width="1.2"/>
-          <path d="M40 52V37a4 4 0 0 1 8 0v15" fill="#8EA2AC" stroke="#3B4E57" stroke-width="1.2"/>
+          <path d="M16 52V37a4 4 0 0 1 8 0v15" class="building-window" fill="#8EA2AC" stroke="#3B4E57" stroke-width="1.2"/>
+          <path d="M28 52V37a4 4 0 0 1 8 0v15" class="building-window" fill="#8EA2AC" stroke="#3B4E57" stroke-width="1.2"/>
+          <path d="M40 52V37a4 4 0 0 1 8 0v15" class="building-window" fill="#8EA2AC" stroke="#3B4E57" stroke-width="1.2"/>
           <rect x="6" y="52" width="52" height="3.5" rx="1.5" fill="#6F655A"/>
         </svg>
       `
@@ -194,6 +199,8 @@
     freeCables: CONFIG.startingCables,
     cables: createCablePool(CONFIG.startingCables),
     buildings: BUILDINGS.map((building) => ({ ...building })),
+    buildingLights: Object.fromEntries(BUILDINGS.map((building) => [building.id, CONFIG.lightLevels.min])),
+    buildingSuccessCounts: Object.fromEntries(BUILDINGS.map((building) => [building.id, 0])),
     waitingCallers: [],
     activeCalls: [],
     selectedCallerId: null,
@@ -251,6 +258,91 @@
 
   function syncFreeCablesCount() {
     state.freeCables = state.cables.filter((cable) => !cable.busy).length;
+  }
+
+  const LIGHT_STATE_CLASSES = ["dark", "dim", "lit", "glow"];
+
+  /**
+   * Clamps a building light level to the valid 0..3 range.
+   */
+  function clampLightLevel(level) {
+    const numeric = Number.isFinite(level) ? Math.round(level) : CONFIG.lightLevels.min;
+    return Math.max(CONFIG.lightLevels.min, Math.min(CONFIG.lightLevels.max, numeric));
+  }
+
+  function getBuildingLightLevel(buildingId) {
+    if (!state.buildingLights || !(buildingId in state.buildingLights)) {
+      return CONFIG.lightLevels.min;
+    }
+    const clamped = clampLightLevel(state.buildingLights[buildingId]);
+    state.buildingLights[buildingId] = clamped;
+    return clamped;
+  }
+
+  function getLightStateClass(level) {
+    return LIGHT_STATE_CLASSES[clampLightLevel(level)] || "dark";
+  }
+
+  function setBuildingLightLevel(buildingId, level) {
+    if (!getBuildingById(buildingId)) return CONFIG.lightLevels.min;
+    const next = clampLightLevel(level);
+    state.buildingLights[buildingId] = next;
+    return next;
+  }
+
+  /**
+   * Records a successful unplugged call for a building; every 2 successes raise its level by 1.
+   */
+  function recordBuildingSuccess(buildingId) {
+    if (!getBuildingById(buildingId)) {
+      return { level: CONFIG.lightLevels.min, increased: false, successCount: 0 };
+    }
+    const prevLevel = getBuildingLightLevel(buildingId);
+    const nextCount = (state.buildingSuccessCounts[buildingId] || 0) + 1;
+    state.buildingSuccessCounts[buildingId] = nextCount;
+
+    let nextLevel = prevLevel;
+    if (nextCount % CONFIG.callsPerLightLevel === 0) {
+      nextLevel = setBuildingLightLevel(buildingId, prevLevel + 1);
+    }
+
+    return {
+      level: nextLevel,
+      increased: nextLevel > prevLevel,
+      successCount: nextCount
+    };
+  }
+
+  /**
+   * Lowers a building's light level by 1 when a caller targeting it hangs up, clamped to 0..3.
+   */
+  function recordBuildingMiss(buildingId) {
+    if (!getBuildingById(buildingId)) {
+      return { level: CONFIG.lightLevels.min, decreased: false };
+    }
+    const prevLevel = getBuildingLightLevel(buildingId);
+    const nextLevel = setBuildingLightLevel(buildingId, prevLevel - 1);
+    return {
+      level: nextLevel,
+      decreased: nextLevel < prevLevel
+    };
+  }
+
+  /**
+   * Calculates whole-percentage town brightness across all buildings (0% when no buildings exist).
+   */
+  function getTownBrightnessPercent() {
+    if (!Array.isArray(state.buildings) || state.buildings.length === 0) {
+      return 0;
+    }
+    const maxTotal = state.buildings.length * CONFIG.lightLevels.max;
+    if (maxTotal <= 0) return 0;
+
+    const currentTotal = state.buildings.reduce(
+      (sum, building) => sum + getBuildingLightLevel(building.id),
+      0
+    );
+    return Math.round((currentTotal / maxTotal) * 100);
   }
 
   /**
@@ -320,6 +412,8 @@
       .map((building) => {
         const activeCall = getActiveCallByBuilding(building.id);
         const stateClass = building.unlocked ? "is-unlocked" : "is-locked";
+        const lightLevel = getBuildingLightLevel(building.id);
+        const lightClass = getLightStateClass(lightLevel);
         let dotClass = building.unlocked ? "is-ready" : "is-locked";
         let dotTitle = building.unlocked ? "Telephone jack active" : "Telephone jack locked";
 
@@ -337,7 +431,7 @@
           : `<span class="lock-badge" aria-label="Locked">${LOCK_ICON_SVG}</span>`;
 
         return `
-          <article class="building-card ${stateClass}" data-building="${building.id}" data-building-name="${building.name}"${disabledAttr}>
+          <article class="building-card ${stateClass} ${lightClass}" data-building="${building.id}" data-building-name="${building.name}" data-light-level="${lightLevel}" data-light-state="${lightClass}"${disabledAttr}>
             ${lockBadge}
             <div class="building-art">${building.icon}</div>
             <div class="building-meta">
@@ -779,6 +873,8 @@
     const earnedCoins = Math.round(baseCoins * multiplier);
     state.coins += earnedCoins;
 
+    const lightResult = recordBuildingSuccess(activeCall.buildingId);
+
     syncHUD(ui);
     renderTownBuildings(ui);
     renderSwitchboardJacks(ui);
@@ -788,7 +884,13 @@
     const refreshedJack = ui.jackBank
       ? ui.jackBank.querySelector(`.jack-slot[data-jack="${activeCall.buildingId}"]`)
       : jackEl;
+    const refreshedBuilding = ui.townBuildings
+      ? ui.townBuildings.querySelector(`.building-card[data-building="${activeCall.buildingId}"]`)
+      : null;
     flashElementClass(refreshedJack, "is-correct", 450);
+    if (lightResult.increased) {
+      flashElementClass(refreshedBuilding, "is-brightening", 520);
+    }
     flashElementClass(ui.coinsPill, "is-bumped", 340);
 
     setFeedback(
@@ -974,12 +1076,14 @@
         expiredCallers.forEach((expiredCaller) => {
           state.hangUps += 1;
           state.combo = 0;
+          recordBuildingMiss(expiredCaller.destination);
           if (expiredCaller.id === state.selectedCallerId) {
             state.selectedCallerId = null;
           }
         });
 
         syncHUD(ui);
+        renderTownBuildings(ui);
         renderWaitingCallers(ui);
         const lastExpired = expiredCallers[expiredCallers.length - 1];
         const building = getBuildingById(lastExpired.destination);
@@ -1083,6 +1187,14 @@
       createCallerCard,
       spawnCaller: (template) => spawnCaller(ui, template),
       checkCompletedCalls: () => checkCompletedCalls(ui),
+      renderTownBuildings: () => renderTownBuildings(ui),
+      getBuildingLightLevel,
+      setBuildingLightLevel: (buildingId, level) => {
+        const nextLevel = setBuildingLightLevel(buildingId, level);
+        renderTownBuildings(ui);
+        return nextLevel;
+      },
+      getTownBrightnessPercent,
       state,
       ui
     };
